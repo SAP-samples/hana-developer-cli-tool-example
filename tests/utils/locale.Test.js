@@ -55,9 +55,21 @@ describe('Locale Utilities', function () {
         })
 
         it('should use process.env when no environment provided', function () {
-            const result = getLocale()
-            // Should not throw and should return a value from process.env
-            assert.ok(result !== undefined)
+            const prevLang = process.env.LANG
+            if (!process.env.LC_ALL && !process.env.LC_MESSAGES && !process.env.LANG && !process.env.LANGUAGE) {
+                process.env.LANG = 'en_US.UTF-8'
+            }
+            try {
+                const result = getLocale()
+                // Should not throw and should return a value from process.env
+                assert.ok(result !== undefined)
+            } finally {
+                if (prevLang === undefined) {
+                    delete process.env.LANG
+                } else {
+                    process.env.LANG = prevLang
+                }
+            }
         })
 
         it('should return undefined when no locale variables are set', function () {

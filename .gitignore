@@ -99,8 +99,7 @@ hana-cli_cache.json
 # Runtime scratch directory
 /tmp/
 
-# Vue build outputs
-app/vue/dist/
+# Vue build outputs (dist/ is tracked for Express UI; dist-vscode/ is intermediate for vsix)
 app/vue/dist-vscode/
 
 # Claude Code

@@ -1,0 +1,1 @@
+import{$r as e,Gr as t,di as n}from"./index-BLRXIiRL.js";import{t as r}from"./DynamicTableView-B7CPl6fU.js";var i=e({__name:`DataTypes`,setup(e){return(e,i)=>(n(),t(r,{title:`Data Types`,endpoint:`dataTypes-ui`,filters:[]}))}});export{i as default};

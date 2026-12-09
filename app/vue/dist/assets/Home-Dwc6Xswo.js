@@ -1,0 +1,1 @@
+import{Wr as e,di as t,qr as n,s as r}from"./index-BLRXIiRL.js";var i={},a={class:`home`};function o(r,i){return t(),n(`div`,a,[...i[0]||=[e(`ui5-title`,{level:`H2`},`Welcome to HANA CLI`,-1),e(`p`,null,`Select a tool from the sidebar to get started.`,-1)]])}var s=r(i,[[`render`,o],[`__scopeId`,`data-v-c160e559`]]);export{s as default};

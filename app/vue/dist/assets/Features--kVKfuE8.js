@@ -1,0 +1,1 @@
+import{$r as e,Gr as t,di as n}from"./index-BLRXIiRL.js";import{t as r}from"./DynamicTableView-B7CPl6fU.js";var i=e({__name:`Features`,setup(e){return(e,i)=>(n(),t(r,{title:`Database Features`,endpoint:`features-ui`,filters:[]}))}});export{i as default};
