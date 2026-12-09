@@ -5,7 +5,7 @@
  * 
  * Reads command metadata from multiple sources and generates:
  * - Universal markdown reference files
- * - Multi-format agent adapter files (Copilot, Cursor, Claude, Windsurf, Cline, generic)
+ * - Multi-format agent adapter files (OpenCode, Copilot, Cursor, Claude, Windsurf, Cline, generic)
  * - Per-category reference files
  * - llms.txt compact reference
  * 
@@ -762,15 +762,21 @@ function agentPreamble(version) {
 
 ## About hana-cli
 
-hana-cli (npm: hana-cli, install: \`npm install -g hana-cli\`) is a command-line tool for SAP HANA database development. It simplifies complex multi-step database operations into single commands. It is a development tool, not a replacement for hdbsql or production admin tools.
+\`hana-cli\` (npm: \`hana-cli\`, install: \`npm install -g hana-cli\`) is a developer-centric CLI and MCP toolset for SAP HANA database development (SAP HANA Cloud, on-premise HANA, and SAP CAP/CDS projects). It wraps complex multi-step catalog queries, data tools, and diagnostics into single commands. It is a development-time tool, not a replacement for \`hdbsql\` or production administration tools.
 
 **Version:** ${version}  
-**Requirements:** Node.js ≥ 22.0.0 (Node.js 24 LTS recommended)
-**Module:** ESM (\`"type": "module"\`)
+**Requirements:** Node.js ≥ 22.0.0 (Node.js 24 LTS recommended)  
+**Module:** Pure ESM (\`"type": "module"\`)
+
+## Operating Modes for AI Assistants & Developers
+
+1. **Direct CLI**: \`hana-cli <command> [options]\` (supports \`--output json|csv|table|excel\` and \`--quiet\`).
+2. **MCP Server (\`hana-cli-mcp\`)**: Exposes Tier-1 essential tools (\`hana_status\`, \`hana_tables\`, \`hana_inspectTable\`, \`hana_views\`, \`hana_querySimple\`), the universal \`hana_execute\` router tool (dispatches any of the 185+ commands via \`{ command, args }\`), and \`hana_discover_by_category\` for on-demand category tool activation.
+3. **VS Code Extension**: Installable via \`hana-cli vscode install\` for visual editors (\`.hdbcalculationview\`, \`.hdbtable\`, \`.hdbview\`, etc.); or install \`SAPOSS.hana-cli-mcp\` / \`hana-cli-claude-plugin\` for zero-config MCP registration.
 
 ## When to Use hana-cli
 
-Use hana-cli when a developer needs to:
+Use \`hana-cli\` when a developer needs to:
 - **Explore schemas**: \`hana-cli tables\`, \`hana-cli views\`, \`hana-cli schemas\`
 - **Inspect objects**: \`hana-cli inspectTable\`, \`hana-cli inspectView\`, \`hana-cli inspectProcedure\`
 - **Import/export data**: \`hana-cli import\`, \`hana-cli export\`
@@ -789,9 +795,9 @@ Use hana-cli when a developer needs to:
 1. **Always verify connection first:** \`hana-cli status\`
 2. **Explore before modifying:** Use \`tables\`, \`inspectTable\`, \`dataProfile\` before import/export
 3. **Use dry-run for imports:** \`hana-cli import --filename data.csv --table X --schema Y --dryRun\`
-4. **Use --output flag:** Many commands support \`--output json|csv|table|excel\`
-5. **Use --query flag with querySimple:** \`hana-cli querySimple --query "SELECT ..."\` (not positional args)
-6. **Interactive mode:** Run \`hana-cli\` with no arguments for a menu-driven experience
+4. **Use structured output for programmatic analysis:** Pass \`--output json --quiet\` when parsing CLI output
+5. **Always use \`--query\` flag with \`querySimple\`:** \`hana-cli querySimple --query "SELECT ..."\` (never positional args)
+6. **Never commit credentials:** Do not write real HANA credentials into tracked \`default-env*.json\` files; use \`hana-cli connect\`
 
 ## Connection Setup
 
@@ -862,6 +868,15 @@ function generateCursorRules(version) {
 
 function generateClaudeMd(version) {
     return `${agentPreamble(version)}`
+}
+
+function generateOpenCodeAgentsMd(version) {
+    return `${agentPreamble(version)}
+## OpenCode Notes
+
+- If the \`hana-cli\` MCP server is configured (\`opencode mcp add hana-cli\` or via \`opencode.jsonc\`), prefer calling \`hana_status\`, \`hana_tables\`, \`hana_inspectTable\`, \`hana_querySimple\`, or the universal \`hana_execute\` router tool directly.
+- When running \`hana-cli\` via the shell tool, pass \`--output json --quiet\` for structured, compact output.
+`
 }
 
 function generateWindsurfRules(version) {
@@ -961,6 +976,7 @@ async function main() {
     ensureDir(CATEGORIES_DIR)
     ensureDir(path.join(OUTPUT_DIR, 'copilot', '.github', 'instructions'))
     ensureDir(path.join(OUTPUT_DIR, 'copilot', '.github', 'prompts'))
+    ensureDir(path.join(OUTPUT_DIR, 'opencode'))
     ensureDir(path.join(OUTPUT_DIR, 'cursor'))
     ensureDir(path.join(OUTPUT_DIR, 'claude'))
     ensureDir(path.join(OUTPUT_DIR, 'windsurf'))
@@ -999,6 +1015,9 @@ async function main() {
     if (writeFile(path.join(OUTPUT_DIR, 'copilot', '.github', 'copilot-instructions.md'), generateCopilotInstructions(version))) written++
     if (writeFile(path.join(OUTPUT_DIR, 'copilot', '.github', 'instructions', 'hana-cli-usage.instructions.md'), generateCopilotInstructionFile(version))) written++
     if (writeFile(path.join(OUTPUT_DIR, 'copilot', '.github', 'prompts', 'hana-cli-help.prompt.md'), generateCopilotPrompt())) written++
+
+    // OpenCode
+    if (writeFile(path.join(OUTPUT_DIR, 'opencode', 'AGENTS.md'), generateOpenCodeAgentsMd(version))) written++
 
     // Cursor
     if (writeFile(path.join(OUTPUT_DIR, 'cursor', '.cursorrules'), generateCursorRules(version))) written++

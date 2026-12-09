@@ -1,117 +1,84 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code (claude.ai/code) and compatible agents when working in this repository. See **[AGENTS.md](./AGENTS.md)** for the full canonical instructions.
 
 ## Project Overview
 
-**hana-cli** is a developer-centric CLI tool for SAP HANA database development with 183+ commands. It supports four operating modes: CLI, interactive menu, REST API server, and MCP server (for AI assistants). It targets SAP CAP 10 and runs on Node.js ≥22.0.0 (Node.js 24 LTS highly recommended, following the CAP 10 recommendation). It is a pure ESM project (`"type": "module"`).
+**hana-cli** (`v4.x`) is a developer-centric CLI tool for SAP HANA database development with **185+ commands** across 16 categories.
+- **Runtime**: Node.js `>=22.0.0` (Node.js 24 LTS recommended), pure ESM (`"type": "module"`).
+- **Stack**: SAP CAP 10 (`@sap/cds` ^10.x, `@cap-js/hana` ^3.x, `@cap-js/postgres` ^3.x, `@cap-js/sqlite` ^3.x), TypeScript 7 (`mcp-server/`, `vscode-extension/`), Vue 3.5 + `@ui5/webcomponents` 2.7 (`app/vue/`).
+- **Operating Surfaces**:
+  1. **CLI** (`bin/cli.js`, `bin/*.js`) — Lazy-loaded yargs commands (~150ms startup).
+  2. **Interactive Menu** (`hana-cli interactive`) — Menu-driven REPL with presets.
+  3. **Web UI & REST API** (`routes/` + `app/vue/`) — Express 5 server + Vue 3 SPA (`hana-cli ui`).
+  4. **VS Code Extension** (`vscode-extension/`) — Bundled `.vsix` (`hana-cli vscode install`) with custom editors for `.hdbcalculationview`, `.hdbtable`, `.hdbview`, `.hdbprocedure`, `.hdbfunction`, `.hdbsynonym`, `.hdbrole`, `.hdbsequence`.
+  5. **MCP Server** (`mcp-server/src/`) — TypeScript JSON-RPC STDIO server using a **tiered tool architecture** (Tier-1 tools + `hana_execute` router + `hana_discover_by_category` dynamic category promotion, or `--full` for all 185+ tools).
 
-## Commands
+## Related Ecosystem Repositories
 
-### Quick Start
+- **[`SAP-samples/hana-cli-claude-plugin`](https://github.com/SAP-samples/hana-cli-claude-plugin)** (`../hana-cli-claude-plugin`) — Standalone Claude Code plugin repository wrapping `hana-cli-mcp` (mirrors `plugin/` in this repo).
+- **[`SAP-samples/hana-cli-vscode-mcp`](https://github.com/SAP-samples/hana-cli-vscode-mcp)** (`../hana-cli-vscode-mcp`) — VS Code Marketplace MCP server extension (`SAPOSS.hana-cli-mcp`).
 
-```bash
-npm ci                      # Install dependencies (use npm ci, not npm install, for reproducible builds)
-npm test                    # Verify everything works
-```
+## Commands (Prefer Scoped Execution)
 
-### Testing
-
-```bash
-npm test                    # All tests (Mocha, 16 parallel jobs)
-npm run test:cli            # CLI command tests only
-npm run test:utils          # Utility tests only
-npm run test:routes         # Route/API tests only
-npm run test:sequential     # Non-parallel tests
-npm run test:grep           # Filter by test name
-npm run test:e2e            # End-to-end tests
-npm run coverage            # All tests with 80% threshold enforcement
-npm run coverage:check      # Check thresholds without re-running tests
-```
-
-### Linting & Types
+Avoid running the full test suite unless requested; run single test files or file-redirected suites to save context tokens.
 
 ```bash
-npm run lint                # ESLint
-npm run lint:fix            # Auto-fix
-npm run types               # Generate TypeScript declarations (.d.ts)
+npm ci                                                          # Reproducible install
+
+# Scoped tests (preferred)
+npx mocha --config=tests/.mocharc.json tests/<cmd>.Test.js      # Single CLI test
+npx mocha --config=tests/.mocharc.json tests/utils/<u.Test.js>  # Single util test
+npx mocha --config=tests/.mocharc.json tests/routes/<r.Test.js> # Single route test
+npm run test:grep -- "<pattern>"                                # Filter by test name
+npm run test:output                                             # Full suite -> test-output.txt
+npm run test:json                                               # Full suite -> test-results.json
+
+# Suites & coverage (c8, 80% threshold)
+npm run test:cli            # CLI tests
+npm run test:utils          # Utility tests
+npm run test:routes         # Route tests
+npm run test:e2e            # E2E tests (skipped in CI)
+npm run coverage            # c8 coverage report
+npm run coverage:check      # Enforce 80% lines/functions/branches
+
+# Quality, Subprojects & Generators
+npm run lint                # ESLint 10 flat config (eslint.config.js)
+npm run lint:fix            # Auto-fix lint issues
+npm run validate:i18n:quiet # Validate i18n bundles (10 locales: en, de, es, fr, hi, ja, ko, pl, pt, zh)
+npm run types               # Emit TypeScript declarations to types/
+npm run build --prefix mcp-server   # Build MCP server (mcp-server/src -> build/)
+npm run build:vue           # Build Vue 3 SPA (app/vue/)
+npm test --prefix app/vue   # Run Vue Vitest unit tests
+npm run build:vscode        # Bundle VS Code extension (webview + extension + i18n)
+npm run package:vscode      # Package vscode-extension/*.vsix
+npm run generate:agent-instructions # Regenerate agent-instructions/
+npm run release:prepare -- --help   # Prepare release across root, mcp-server, server.json, CHANGELOG
 ```
 
-### Documentation
+## Architecture & Key Patterns
 
-```bash
-# From docs/ subdirectory (has its own package.json):
-cd docs && npm install      # First-time setup for docs
-npm run docs:dev            # VitePress dev server (localhost:5173)
-npm run docs:build          # Production build
-```
+- **Lazy Loading (`bin/cli.js`, `bin/*.js`)**: Import only `utils/base-lite.js` (and `utils/doc-linker.js`) at module top-level. Dynamically `await import('../utils/base.js')` inside `handler(argv)` and command functions.
+- **Database Abstraction (`utils/database/index.js`)**: Factory selecting `hanaDirect.js`, `hanaCDS.js`, `postgres.js`, or `sqlite.js` based on profile.
+- **Connection Resolution (`utils/connections.js`)**: 6-step fallback: `default-env-admin.json` (`--admin`), `.cdsrc-private.json`, `.env` / `VCAP_SERVICES`, `--conn`, `default-env.json` (current/parent dirs), `~/.hana-cli/default.json`.
+- **i18n (`_i18n/`)**: All user-facing output uses `baseLite.bundle.getText(key, [params])` or `base.bundle.getText(key, [params])` across 10 languages (`en` default + `de`, `es`, `fr`, `hi`, `ja`, `ko`, `pl`, `pt`, `zh`).
 
-### i18n Validation
+## Hard Rules & Gotchas
 
-```bash
-npm run validate:i18n       # Validate i18n bundle completeness
-```
+- **`default-env.json` credentials**: Never write or commit real credentials to `default-env*.json`. A PreToolUse hook blocks edits to `default-env*.json`; use `hana-cli connect` instead.
+- **SQL Injection Guard**: Always use prepared statements (`preparePromisified` / `statementExecPromisified`) and validate identifiers with `base.sqlInjection.isAcceptableParameter()`.
+- **Connection Cleanup**: Every `await base.createDBConnection()` must pair with `base.end()` on success and `base.error(error)` in `catch`.
+- **MCP Server Logging**: Never use `console.log()` in `mcp-server/src/**` (corrupts STDIO JSON-RPC). Always use `console.error()`.
+- **ESM Mocking**: Use `esmock` (not `sinon.stub()` on module namespaces) to mock ESM imports in `tests/`.
+- **Docs Subproject**: `docs/` has its own `package.json`; run `npm install` in `docs/` before `npm --prefix docs run docs:build`.
 
-## Architecture
+## Development Guides (`.github/instructions/`)
 
-### Directory Layout
-
-- **`bin/`** — 183 CLI command files + `cli.js` (entry point with lazy loading), `commandMap.js`, `commandMetadata.js`
-- **`utils/`** — Core utilities: `base.js` (~1500 lines, core API), `connections.js` (connection resolution), `database/` (factory pattern), `dbInspect.js`, `sqlInjection.js`, and mass-operation helpers
-- **`routes/`** — Express REST API endpoints (served when running `hana-cli ui`)
-- **`mcp-server/src/`** — TypeScript MCP server (JSON-RPC over STDIO for AI tool use)
-- **`app/`** — SAPUI5 web applications (Fiori Launchpad UI)
-- **`_i18n/`** — i18n property files (en, de, es, fr, pt)
-- **`tests/`** — Mocha test suite; `helper.js` for setup, `appFactory.js` for route testing
-- **`docs/`** — VitePress documentation site
-- **`.github/instructions/`** — 25+ detailed development guides (authoritative reference for adding commands, routes, tests, etc.)
-
-### Key Architectural Patterns
-
-**Database Abstraction (Factory Pattern)**
-`utils/database/index.js` selects between `hanaDirect.js`, `hanaCDS.js`, `postgres.js`, and `sqlite.js` based on environment profile. All commands go through this layer via `utils/base.js`.
-
-**Connection Resolution (6-step fallback)**
-`utils/connections.js` tries in order: `default-env-admin.json` (with `--admin`), `.cdsrc-private.json` (CAP dynamic binding), `.env` / `VCAP_SERVICES`, `--conn` parameter, `default-env.json` (current/parent dirs), `~/.hana-cli/default.json`.
-
-**Lazy Loading for Performance**
-`bin/cli.js` defers heavy dependency imports until a command is actually invoked. `--version` and other fast-path commands bypass full initialization entirely (~60-77% startup improvement over v3).
-
-**Command Registration**
-Each `bin/*.js` file is a yargs command module. `commandMap.js` registers all commands dynamically; `commandMetadata.js` categorizes them into 16 groups.
-
-**i18n**
-All user-facing console output uses `base.bundle.getText(key, [params])` backed by `@sap/textbundle` property files in `_i18n/`. Feature-specific strings go in separate property files (e.g., `messages_dataProfile_en.properties`).
-
-### Standard CLI Parameters
-
-Most commands share: `--schema`/`-s` (defaults to `**CURRENT_SCHEMA**`), `--table`/`-t`, `--limit`/`-l`, `--output`/`-o` (csv|json|table|excel), `--dryRun`/`-dr`, `--admin`/`-a`, `--profile`/`-p` (database profile), `--debug`/`-d`.
-
-### MCP Server (TypeScript)
-
-`mcp-server/src/` exposes CLI commands as MCP tools for AI assistants. Build output goes to `mcp-server/build/`. It wraps the CLI's metadata from `commandMetadata.js` and executes commands via `executor.ts`.
-
-### Testing Conventions
-
-- Test files: `tests/*.Test.js`, `tests/routes/*.Test.js`, `tests/utils/*.Test.js`
-- Config: `tests/.mocharc.json` (16 parallel jobs, 10s timeout)
-- Mocking: `sinon` + `esmock` for ESM mocking, `mock-fs` for filesystem, `supertest` for HTTP routes
-- Coverage threshold: 80% lines/functions/branches (enforced in CI via `npm run coverage:check`)
-- Cross-platform CI: Windows/macOS/Ubuntu × Node 22/24 in `.github/workflows/cross-platform-tests.yml`
-
-## Development Guides
-
-Before adding a new command, route, or test, consult `.github/instructions/` — it contains authoritative, detailed guides for every major development task:
-
-- `cli-command-development.instructions.md` — adding CLI commands
-- `testing.instructions.md` — test patterns and mocking
-- `route-development.instructions.md` — REST API endpoints
-- `mcp-server-development.instructions.md` — MCP tool integration
-- `i18n-translation-management.instructions.md` — i18n patterns
-
-## Gotchas
-
-- **`default-env.json` contains credentials** — This file stores HANA connection credentials and is NOT gitignored. Never commit real credentials. Use `hana-cli connect` to regenerate it locally.
-- **ESM mocking** — Standard `sinon.stub()` cannot intercept ESM `import` bindings. Use `esmock` to mock module-level dependencies in tests. See `.github/instructions/testing.instructions.md`.
-- **Docs is a separate project** — The `docs/` directory has its own `package.json` and `node_modules`. Run `npm install` inside `docs/` before building documentation.
-- **ESLint flat config** — This project uses ESLint flat config (`eslint.config.js`), not legacy `.eslintrc`. The `@sap/eslint-plugin-cds` plugin is integrated.
+- `cli-command-development.instructions.md` — Adding CLI commands (or use skill `new-command`)
+- `testing.instructions.md` — Mocha + `esmock` + `supertest` test patterns
+- `route-development.instructions.md` — Express 5 REST API endpoints
+- `vue-ui-development.instructions.md` — Vue 3 + UI5 Web Components SPA (`app/vue/`)
+- `vscode-extension.instructions.md` — VS Code extension & custom editors (`vscode-extension/`)
+- `mcp-server-development.instructions.md` — Tiered MCP server & JSON-RPC rules
+- `i18n-translation-management.instructions.md` — i18n property bundles
+- `release-management.instructions.md` — Release workflow (or use skill `release`)

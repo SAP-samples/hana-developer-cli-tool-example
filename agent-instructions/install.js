@@ -26,6 +26,7 @@ const FORCE = hasFlag('force')
 
 /** @type {Record<string, {name: string, detect: string[], files: {src: string, dest: string}[]}>} */
 const FORMATS = {
+    opencode: { name: 'OpenCode',       detect: ['.opencode', 'opencode.jsonc', 'opencode.json', 'AGENTS.md'], files: [{ src: 'opencode/AGENTS.md', dest: 'AGENTS.md' }]},
     copilot:  { name: 'GitHub Copilot', detect: ['.github'], files: [
         { src: 'copilot/.github/copilot-instructions.md', dest: '.github/copilot-instructions.md' },
         { src: 'copilot/.github/instructions/hana-cli-usage.instructions.md', dest: '.github/instructions/hana-cli-usage.instructions.md' },
@@ -41,7 +42,7 @@ const FORMATS = {
 const REFS = ['HANA_CLI_REFERENCE.md', 'HANA_CLI_QUICKSTART.md', 'HANA_CLI_EXAMPLES.md', 'HANA_CLI_WORKFLOWS.md', 'llms.txt']
 
 if (hasFlag('help') || hasFlag('h')) {
-    console.log(`\nUsage: npx hana-cli-agent-instructions [--format copilot|cursor|claude|windsurf|cline|generic|all] [--target ./path] [--force]\n`)
+    console.log(`\nUsage: npx hana-cli-agent-instructions [--format opencode|copilot|cursor|claude|windsurf|cline|generic|all] [--target ./path] [--force]\n`)
     process.exit(0)
 }
 

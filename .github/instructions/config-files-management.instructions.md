@@ -1,6 +1,6 @@
 ---
 description: "Use when creating or updating project configuration files for linting, testing, coverage, and code quality tools. Enforces consistent config structure, extends shared configurations, manages ignore patterns, handles multi-language setup, and integrates tools with CI/CD. Ensures all tools work harmoniously and follow project conventions."
-applyTo: ".eslintrc.*,.prettierrc.*,.nycrc.*,.mocharc.*,.markdownlintrc.*,jest.config.*,tsconfig.json,.editorconfig"
+applyTo: "eslint.config.js,.eslintrc.*,.prettierrc.*,.cdsprettier.json,.c8rc.json,.mocharc.*,.markdownlintrc.*,tsconfig.json,opencode.jsonc,.editorconfig"
 ---
 
 # Configuration Files Management Guidelines
@@ -11,11 +11,12 @@ Use this guide when creating or modifying configuration files for development to
 
 This guide applies to configuration files for:
 
-- ESLint (`eslint.config.js` flat config)
-- Prettier (`.prettierrc.json`, `.prettierrc.js`)
-- NYC/Istanbul coverage (`.nycrc`, `.nycrc.json`)
-- Mocha testing (`.mocharc.json`, `.mocharc.js`)
+- ESLint (`eslint.config.js` flat config with `@sap/eslint-plugin-cds`)
+- Prettier (`.cdsprettier.json`)
+- c8 coverage (`.c8rc.json`)
+- Mocha testing (`tests/.mocharc.json`, `tests/.mocharc.e2e.json`)
 - Markdown linting (`.markdownlintrc.json`)
+- OpenCode configuration (`opencode.jsonc`)
 - EditorConfig (`.editorconfig`)
 - Git ignore patterns (`.gitignore`, `.npmignore`)
 
