@@ -14,6 +14,7 @@ Import, export, compare, validate, and manage data across systems
 | `dataValidator` | `dval`, `validateData`, `dataValidation` | Validate data against rules |
 | `duplicateDetection` | `dupdetect`, `findDuplicates`, `duplicates` | Find duplicate records |
 | `export` | `exp`, `downloadData`, `downloaddata` | Extract table data to file |
+| `exportUI` | `expui`, `exportui`, `downloadUI`, `downloadui` | - |
 | `import` | `imp`, `uploadData`, `uploaddata` | Load data from CSV/Excel |
 | `importUI` | `impui`, `importui`, `uploadui`, `uploadUI` | - |
 | `kafkaConnect` | `kafka`, `kafkaAdapter`, `kafkasub` | Manage Kafka connections |
@@ -273,6 +274,18 @@ Import, export, compare, validate, and manage data across systems
 > Automatically formats as Excel if filename ends in .xlsx
 
 **Related:** `import`, `massExport`
+
+---
+
+## `exportUI`
+
+```bash
+hana-cli exportUI [table]
+```
+
+**Aliases:** `expui`, `exportui`, `downloadUI`, `downloadui`
+
+**Related:** `export`, `import`
 
 ---
 

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "watcher": {
+    "ignore": [
+      "coverage/**",
+      ".nyc_output/**",
+      "mochawesome-report/**",
+      "mcp-server/build/**",
+      "vscode-extension/dist/**",
+      "vscode-extension/out/**",
+      "vscode-extension/webview-dist/**",
+      "app/vue/dist/**",
+      "docs/.vitepress/dist/**",
+      "docs/.vitepress/cache/**",
+      "types/**"
+    ]
+  },
+  "skills": [
+    ".github/skills"
+  ],
+  "references": {
+    "hana-cli-claude-plugin": {
+      "path": "../hana-cli-claude-plugin",
+      "description": "Standalone Claude Code plugin repository wrapping hana-cli-mcp (mirrors plugin/ in this repo)"
+    },
+    "hana-cli-vscode-mcp": {
+      "path": "../hana-cli-vscode-mcp",
+      "description": "VS Code Marketplace MCP Server extension (SAPOSS.hana-cli-mcp) registering hana-cli-mcp"
+    }
+  },
+  "permissions": [
+    {
+      "action": "edit",
+      "resource": "*default-env*.json",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm publish*",
+      "effect": "ask"
+    }
+  ]
+}

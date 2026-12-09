@@ -170,7 +170,7 @@ function validateI18n() {
     errors.forEach(err => console.log(`  • ${err}`))
   }
 
-  if (warningCount > 0) {
+  if (warningCount > 0 && !isQuiet) {
     console.log('\nWarnings:')
     warnings.forEach(warn => console.log(`  • ${warn}`))
   }

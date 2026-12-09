@@ -6,7 +6,7 @@
  * Usage:
  *   npx hana-cli-agent-instructions [--format <format>] [--target <path>] [--force] [--list]
  * 
- * Formats: copilot, cursor, claude, windsurf, cline, generic, all
+ * Formats: opencode, copilot, cursor, claude, windsurf, cline, generic, all
  * 
  * Examples:
  *   npx hana-cli-agent-instructions --format copilot
@@ -38,6 +38,13 @@ const HELP = hasFlag('help') || hasFlag('h')
 
 /** @type {Record<string, {name: string, detect: string[], files: {src: string, dest: string}[]}>} */
 const FORMATS = {
+    opencode: {
+        name: 'OpenCode',
+        detect: ['.opencode', 'opencode.jsonc', 'opencode.json', 'AGENTS.md'],
+        files: [
+            { src: 'opencode/AGENTS.md', dest: 'AGENTS.md' },
+        ],
+    },
     copilot: {
         name: 'GitHub Copilot',
         detect: ['.github'],
@@ -170,7 +177,7 @@ Usage:
   npx hana-cli-agent-instructions [options]
 
 Options:
-  --format <fmt>   Target format: copilot, cursor, claude, windsurf, cline, generic, all
+  --format <fmt>   Target format: opencode, copilot, cursor, claude, windsurf, cline, generic, all
                    (auto-detected if not specified)
   --target <path>  Target directory (default: current directory)
   --force          Overwrite existing files

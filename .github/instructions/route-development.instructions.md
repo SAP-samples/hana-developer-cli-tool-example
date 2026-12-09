@@ -371,9 +371,8 @@ export async function route(app, server) {
 For serving static files like UI assets, documentation, i18n files:
 
 ```javascript
-app.use('/ui', express.static(new URL('../app/resources', import.meta.url).pathname))
+app.use('/ui', express.static(new URL('../app/vue/dist', import.meta.url).pathname))
 app.use('/i18n', express.static(new URL('../_i18n', import.meta.url).pathname))
-app.use('/favicon.ico', express.static(new URL('../app/favicon.ico', import.meta.url).pathname))
 ```
 
 **Rules:**

@@ -1,7 +1,7 @@
 ---
 description: "Create or update lint/test/coverage/tooling configs with repo conventions"
 name: "Update Tooling Configs"
-argument-hint: "Config file(s) + intent (e.g., .nycrc.json: adjust include/exclude patterns)"
+argument-hint: "Config file(s) + intent (e.g., .c8rc.json: adjust include/exclude patterns)"
 agent: "agent"
 ---
 You are updating tooling configuration files in this repository. Use the user-provided arguments to identify the target file(s) and desired change.

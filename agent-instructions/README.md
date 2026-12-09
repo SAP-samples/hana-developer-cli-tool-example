@@ -14,6 +14,7 @@ Think of it as the knowledge of the hana-cli MCP Server — without needing MCP.
 | `HANA_CLI_WORKFLOWS.md` | Multi-step workflows (data quality, migration, security audit, etc.) |
 | `categories/*.md` | Per-category deep dives (16 categories) |
 | `llms.txt` | Compact machine-readable reference ([llms.txt convention](https://llmstxt.org)) |
+| `opencode/` | OpenCode `AGENTS.md` format |
 | `copilot/` | GitHub Copilot format (instructions + prompts) |
 | `cursor/` | Cursor `.cursorrules` format |
 | `claude/` | Claude Code `CLAUDE.md` format |
@@ -30,6 +31,7 @@ Think of it as the knowledge of the hana-cli MCP Server — without needing MCP.
 npx hana-cli-agent-instructions
 
 # Choose a specific format
+npx hana-cli-agent-instructions --format opencode
 npx hana-cli-agent-instructions --format copilot
 npx hana-cli-agent-instructions --format cursor
 npx hana-cli-agent-instructions --format claude
@@ -78,6 +80,10 @@ curl -sL https://raw.githubusercontent.com/SAP-samples/hana-developer-cli-tool-e
 **Use both together:** Instructions for general knowledge, MCP Server for execution.
 
 ## Per-Agent Setup
+
+### OpenCode
+
+Places `AGENTS.md` in your project root. OpenCode reads `AGENTS.md` automatically at session start.
 
 ### GitHub Copilot
 
@@ -134,4 +140,4 @@ node scripts/generate-agent-instructions.js --force
 
 ## Version
 
-Generated from **hana-cli v4.202607.0** on 2026-07-13.
+Generated from **hana-cli v4.202609.0** on 2026-12-09.

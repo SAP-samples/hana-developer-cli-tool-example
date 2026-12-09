@@ -1,52 +1,34 @@
 # Workspace Copilot Instructions
 
-These instructions apply to all work in this repository.
+These instructions apply to all work in this repository. For the complete canonical project guide, see **[AGENTS.md](../AGENTS.md)**.
 
 ## Project Context
 
-**For comprehensive architecture and design patterns**, refer to [project-overview.instructions.md](instructions/project-overview.instructions.md). It contains:
-- Project purpose, mission, and use cases
-- Complete architecture overview with diagrams
-- Technology stack and framework details
-- Operating modes (CLI, Interactive, API Server, MCP Server)
-- Key architectural patterns (lazy loading, database abstraction, i18n, etc.)
-- Testing strategy and documentation system
-- Critical development rules and common workflows
+- **Runtime & Stack**: Node.js `>=22.0.0` (Node 24 LTS recommended), pure ESM (`"type": "module"`), SAP CAP 10 (`@sap/cds` ^10.x, `@cap-js/hana` ^3.x), TypeScript 7 (`mcp-server/`, `vscode-extension/`).
+- **Five Surfaces**:
+  1. **CLI** (`bin/`) — 185+ yargs commands with lazy loading (`base-lite.js` at top level, dynamic `await import('../utils/base.js')` in handlers).
+  2. **Interactive REPL** (`hana-cli interactive`) — Menu-driven discovery and presets.
+  3. **Web UI & REST API** (`routes/` + `app/vue/`) — Express 5 endpoints + Vue 3.5 / `@ui5/webcomponents` 2.7 SPA.
+  4. **VS Code Extension** (`vscode-extension/`) — Custom editors for HANA artifacts (`.hdbcalculationview`, `.hdbtable`, `.hdbview`, etc.) bundled into a `.vsix`.
+  5. **MCP Server** (`mcp-server/src/`) — Tiered MCP server (`hana_execute` router + Tier-1 tools + `hana_discover_by_category`).
+- **Related Repositories**:
+  - [`SAP-samples/hana-cli-claude-plugin`](https://github.com/SAP-samples/hana-cli-claude-plugin) (`../hana-cli-claude-plugin`) — Claude Code plugin wrapping `hana-cli-mcp` (mirrors `plugin/`).
+  - [`SAP-samples/hana-cli-vscode-mcp`](https://github.com/SAP-samples/hana-cli-vscode-mcp) (`../hana-cli-vscode-mcp`) — VS Code MCP Server extension (`SAPOSS.hana-cli-mcp`).
 
-**Quick Reference:**
-- Node.js ESM project ("type": "module"); prefer ESM import/export patterns.
-- CLI uses i18n; all user-facing text must go through text bundles.
-- Docs are VitePress-based; keep structure and taxonomy consistent.
-
-## General Expectations
-- Keep changes minimal and consistent with existing style.
-- Prefer updating existing utilities/scripts over introducing new ones.
-- Use repository instructions in `.github/instructions/` when they match file scope.
-- Avoid modifying docs or workflows unless explicitly requested.
-- When adding scripts, keep them cross-platform.
+## Core Rules
+- **Pure ESM**: Use `import`/`export` with `.js` extensions; never use `require()` or `module.exports`.
+- **i18n**: All user-facing text in `bin/` and `utils/` must use `bundle.getText()` (`_i18n/*.properties` across 10 languages: `en`, `de`, `es`, `fr`, `hi`, `ja`, `ko`, `pl`, `pt`, `zh`).
+- **SQL Safety**: Always use prepared statements and validate dynamic identifiers with `base.sqlInjection.isAcceptableParameter()`.
+- **Credentials**: Never write or commit real credentials to `default-env*.json`.
+- **MCP Logging**: Never use `console.log()` in `mcp-server/src/**` — use `console.error()` so STDIO JSON-RPC is not corrupted.
+- **Surgical Changes**: Keep changes minimal and consistent with surrounding code; consult `.github/instructions/*.instructions.md` for area-specific rules.
 
 ## Testing and Validation
-- Run targeted tests only when needed; do not run the full suite unless requested.
-- For docs changes, consider regenerating the docs index or building VitePress.
-- For i18n changes, validate using the existing i18n validation script.
-- For documentation creation or updates, perform a consistency-only cross-check against current sources (no command execution unless explicitly requested).
-
-## Tooling Preferences
-- Use the existing scripts in `scripts/` and root automation scripts when available.
-- Avoid introducing new dependencies unless necessary and justified.
+- Run **targeted tests** (`npx mocha --config=tests/.mocharc.json tests/<name>.Test.js`); do not run the full test suite unless requested.
+- When running broader test suites, prefer `npm run test:output` (writes `test-output.txt`) or `npm run test:json` (writes `test-results.json`).
+- Use `esmock` for mocking ESM imports in unit tests.
+- Validate i18n changes with `npm run validate:i18n:quiet` and lint with `npm run lint`.
 
 ## Database Operations and Inspection
-- When asked about database operations, schema inspection, or data queries, **use `hana-cli` commands directly** to inspect and interact with the database.
-- Common database inspection commands:
-  - `hana-cli tables` - List all tables in the current schema
-  - `hana-cli inspectTable [schema] [table]` - Show table columns and structure
-  - `hana-cli querySimple --query "SELECT * FROM TABLE"` - Execute SQL with `--query` flag (supports `--output json|csv|table|excel`)
-  - `hana-cli indexes [schema] [table]` - List indexes on a table
-  - `hana-cli dependencies [schema] [object]` - Show object dependencies
-- **Important**: Always use the `--query` flag with querySimple: `hana-cli querySimple --query "SQL statement"` (not positional arguments)
-- Use actual database queries via `hana-cli` rather than relying on code inspection; this provides real, up-to-date information for testing and validation.
-- For custom SQL queries, use `hana-cli querySimple` to execute the SQL and get structured JSON results back, enabling programmatic analysis.
-- Document any database schema changes, new tables, or structural modifications discovered during inspection.
-
-## Output Expectations
-- Provide concise summaries of changes and recommended follow-ups.
+- Prefer `hana-cli` MCP tools (`hana_status`, `hana_tables`, `hana_inspectTable`, `hana_querySimple`, `hana_execute`) or `node bin/cli.js <command>` for live database inspection.
+- Always pass SQL via the `--query` flag: `hana-cli querySimple --query "SELECT TOP 10 * FROM DUMMY" --output json --quiet` (never positional arguments).

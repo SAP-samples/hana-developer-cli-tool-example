@@ -46,6 +46,7 @@ Install **Agent Instructions** for general hana-cli knowledge in any agent, and 
 npx hana-cli-agent-instructions
 
 # Choose a specific agent format
+npx hana-cli-agent-instructions --format opencode
 npx hana-cli-agent-instructions --format copilot
 npx hana-cli-agent-instructions --format cursor
 npx hana-cli-agent-instructions --format claude
@@ -91,6 +92,7 @@ Each format places files where the respective coding agent expects them:
 
 | Agent | Files Installed | Auto-Activates? |
 | ----- | -------------- | --------------- |
+| **OpenCode** | `AGENTS.md` | Yes — OpenCode reads `AGENTS.md` automatically |
 | **GitHub Copilot** | `.github/copilot-instructions.md`, `.github/instructions/hana-cli-usage.instructions.md`, `.github/prompts/hana-cli-help.prompt.md` | Yes — triggers on `.hdbcds`, `.cds`, `mta.yaml`, `default-env.json`, and other HANA file types |
 | **Cursor** | `.cursorrules` | Yes — Cursor reads this automatically |
 | **Claude Code** | `CLAUDE.md` | Yes — Claude Code reads this automatically |

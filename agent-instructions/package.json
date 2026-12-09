@@ -13,6 +13,7 @@
     "HANA_CLI_WORKFLOWS.md",
     "llms.txt",
     "categories/",
+    "opencode/",
     "copilot/",
     "cursor/",
     "claude/",
@@ -25,6 +26,7 @@
   "keywords": [
     "hana-cli",
     "sap-hana",
+    "opencode",
     "copilot",
     "cursor",
     "claude",

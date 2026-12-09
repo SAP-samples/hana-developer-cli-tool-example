@@ -1,6 +1,6 @@
 # SAP HANA CLI (hana-cli) — Complete Command Reference
 
-> Generated from hana-cli v4.202607.0 on 2026-07-13
+> Generated from hana-cli v4.202609.0 on 2026-12-09
 > This file is auto-generated. Do not edit manually.
 
 ## What is hana-cli?
@@ -778,6 +778,15 @@ Import, export, compare, validate, and manage data across systems
 | `--profile` (`-p`) | string | - | profile |
 
 **Related:** `import`, `massExport`
+
+---
+
+#### `exportUI`
+
+**Aliases:** `expui`, `exportui`, `downloadUI`, `downloadui`
+**Syntax:** `hana-cli exportUI [table]`
+
+**Related:** `export`, `import`
 
 ---
 
@@ -3397,6 +3406,7 @@ Diagnose and investigate system problems
 | `examples` (example) | Developer Tools | Developer Tools |
 | `expensiveStatements` | Performance Monitoring | Find expensive SQL statements |
 | `export` (exp, downloadData, downloaddata) | Data Tools | Extract table data to file |
+| `exportUI` (expui, exportui, downloadUI, downloadui) | Data Tools | Data Tools |
 | `features` (fe, Features) | System Tools | List available features |
 | `featuresUI` (feui, featuresui, FeaturesUI) | System Tools | System Tools |
 | `featureUsage` (fu, FeaturesUsage) | System Tools | Check feature usage |
