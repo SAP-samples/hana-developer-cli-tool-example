@@ -11,14 +11,18 @@
     "docs:preview": "vue-tsc --noEmit && vitepress build . && vitepress serve ./dist"
   },
   "devDependencies": {
-    "@agentmarkup/vite": "^0.5.0",
-    "mermaid": "^11.15.0",
-    "vitepress": "^1.0.0",
+    "@agentmarkup/vite": "^0.8.0",
+    "mermaid": "^11.17.2",
+    "vitepress": "^1.6.4",
     "vitepress-plugin-mermaid": "2.0.17",
-    "vue": "^3.5.33"
+    "vue": "^3.5.47"
   },
   "overrides": {
     "vite": "^6.4.3",
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "dompurify": "^3.4.16",
+    "postcss": "^8.5.26",
+    "source-map-js": "^1.2.2",
+    "katex": "^0.19.1"
   }
 }

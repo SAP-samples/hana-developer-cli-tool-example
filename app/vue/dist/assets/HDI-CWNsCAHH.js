@@ -1,0 +1,1 @@
+import{$r as e,Gr as t,di as n}from"./index-BLRXIiRL.js";import{t as r}from"./DynamicTableView-B7CPl6fU.js";var i=e({__name:`HDI`,setup(e){return(e,i)=>(n(),t(r,{title:`HDI Containers`,endpoint:`hdi-ui`,filters:[]}))}});export{i as default};

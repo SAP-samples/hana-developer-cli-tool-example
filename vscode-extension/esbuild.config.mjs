@@ -235,6 +235,9 @@ await esbuild.build({
     '@sap-cloud-sdk/http-client',
     '@sap-cloud-sdk/http-client/package.json',
     'tar',
+    // @aws-sdk/client-s3 is an optional peer of unzipper (used by exceljs),
+    // only required inside unzipper's unused Open.s3() helper.
+    '@aws-sdk/client-s3',
     // terminal-kit stays external: its package ships a README without extension esbuild cannot parse.
     // Lazy Proxy in base.js means it never loads at extension activation, so the console fallback keeps the extension working.
     'terminal-kit',

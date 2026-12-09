@@ -19,10 +19,10 @@
   "author": "SAP",
   "license": "SEE LICENSE IN ../LICENSE",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.29.0"
+    "@modelcontextprotocol/sdk": "^1.32.2"
   },
   "devDependencies": {
-    "@types/node": "^26.1.1",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }
 }

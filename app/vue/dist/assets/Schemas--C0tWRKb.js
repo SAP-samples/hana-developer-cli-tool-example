@@ -1,0 +1,1 @@
+import{$r as e,Gr as t,di as n}from"./index-BLRXIiRL.js";import{t as r}from"./DynamicTableView-B7CPl6fU.js";var i=e({__name:`Schemas`,setup(e){let i=[{key:`schema`,label:`Schema`,default:`**CURRENT_SCHEMA**`,suggestEndpoint:`schemas-ui`,suggestField:`SCHEMA_NAME`}];return(e,a)=>(n(),t(r,{title:`Database Schemas`,endpoint:`schemas-ui`,filters:i}))}});export{i as default};
