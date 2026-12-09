@@ -1,6 +1,6 @@
 # SAP HANA CLI (hana-cli) — Complete Command Reference
 
-> Generated from hana-cli v4.202609.0 on 2026-12-09
+> Generated from hana-cli v4.202612.0 on 2026-12-09
 > This file is auto-generated. Do not edit manually.
 
 ## What is hana-cli?

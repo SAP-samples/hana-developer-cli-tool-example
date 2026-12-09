@@ -12,3 +12,4 @@ ${markdown}`
 
 import fs from 'fs'
 fs.writeFileSync('./CHANGELOG.md', markdown)
+fs.writeFileSync('./docs/99-reference/changelog.md', markdown)

@@ -4,7 +4,7 @@
 
 `hana-cli` (npm: `hana-cli`, install: `npm install -g hana-cli`) is a developer-centric CLI and MCP toolset for SAP HANA database development (SAP HANA Cloud, on-premise HANA, and SAP CAP/CDS projects). It wraps complex multi-step catalog queries, data tools, and diagnostics into single commands. It is a development-time tool, not a replacement for `hdbsql` or production administration tools.
 
-**Version:** 4.202609.0  
+**Version:** 4.202612.0  
 **Requirements:** Node.js ≥ 22.0.0 (Node.js 24 LTS recommended)  
 **Module:** Pure ESM (`"type": "module"`)
 
