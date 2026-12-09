@@ -4,6 +4,65 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [4.202612.0] - 2026-12-09
+
+**Added**
+
+- OpenCode V2 support: root AGENTS.md, opencode.jsonc, .opencode/agents/* subagents, and --format opencode in hana-cli-agent-instructions (#254)
+- Developer instruction guides for the Vue 3 web UI (app/vue/) and bundled VS Code extension (vscode-extension/) (#254)
+
+**Changed**
+
+- Comprehensive dependency update across root CLI, MCP server, Vue 3 web UI, VS Code extension, documentation site, and GitHub Actions workflows (#255): @sap/cds 10.2.2, @cap-js/hana 3.2.0, @cap-js/postgres 3.1.3, @cap-js/sqlite 3.1.3, @cap-js/telemetry 2.2.0, sap-hdb-promisfied 2.202612.1, hdb 2.30.1, @modelcontextprotocol/sdk 1.32.2, @ui5/webcomponents 2.29.0, vue 3.5.47, vite 8.4.2, mocha 12.0.3, c8 12.0.0, esmock 3.0.0, eslint 10.16.0
+
+**Fixed**
+
+- validate:i18n:quiet now suppresses the warning list in --quiet mode (#254)
+- VS Code extension bundling: mark optional @aws-sdk/client-s3 peer of unzipper as external in esbuild.config.mjs (#255)
+
+## [4.202609.0] - 2026-09-05
+
+**Fixed**
+
+- hana-cli-mcp binary failed to start because @modelcontextprotocol/sdk was only declared in the nested mcp-server package (stripped from the published tarball); it is now a root dependency (#231)
+- Patched dependency vulnerabilities via npm audit fix plus qs and brace-expansion overrides (#233)
+
+**Changed**
+
+- Migrated WebdriverIO UI tests off the deprecated devtools automation service to standard WebDriver/BiDi; dropped devtools and @wdio/devtools-service dev dependencies (#234)
+
+## [4.202607.1] - 2026-07-14
+
+**Fixed**
+
+- VS Code extension: resolve HANA connection when the CAP project (with .cdsrc-private.json / default-env.json) lives in a subfolder rather than the workspace root; scans subfolders and prompts when multiple projects are found (#182)
+- VS Code extension: artifact inspectors (hdbtable, hdbview, hdbfunction, hdbprocedure, hdbsynonym, hdbrole, hdbsequence) now pre-fill the object name from the opened file
+- VS Code extension: type-ahead suggestions now work in webview inputs (schema/table/etc.) by using the local server base URL instead of relative fetch paths
+
+**Added**
+
+- VS Code extension: hana-cli.projectPath setting to explicitly point at the connection-config folder and skip auto-detection (#182)
+
+**Changed**
+
+- hana-cli vscode status now compares the installed extension against the packaged .vsix and suggests updating; vscode install upgrades in place via --force (#182)
+
+## [4.202607.0] - 2026-07-11
+
+**Added**
+
+- VS Code extension now ships a self-contained, OS-portable .vsix via the npm package (installable through hana-cli vscode install) — bundles the web UI and uses Node built-in node:sqlite, no native binaries (#159)
+
+**Changed**
+
+- Upgrade to CAP 10 (@sap/cds 10) with cds-10-native drivers @cap-js/hana 3, @cap-js/sqlite 3, @cap-js/postgres 3, @cap-js/telemetry 2; remove incompatible @sap/cds-hana (#160)
+- TypeScript 7 for the VS Code extension and MCP server; consolidated dependency updates across all subprojects (#160, #162)
+- Group B major dependency upgrades: glob 13, @vscode/test-electron 3, vue-tsc 3, vue-router 5, csv-parse 7, js-yaml 5, inquirer 14 (#162)
+
+**Fixed**
+
+- Add missing vscode + error.cfNotLoggedIn i18n keys across all 9 locales (#163)
+
 ## [4.202605.2] - 2026-05-14
 
 **Added**
@@ -49,8 +108,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 - Updated @cap-js/postgres from ^2.2.1 to ^2.3.0
 - Updated @cap-js/sqlite from ^2.2.1 to ^2.4.0
 - Updated @sap/cds-common-content from ^3.1.0 to ^3.2.0
+- Updated chromedriver from ^147.0.4 to ^148.0.1
+- Updated eslint from ^10.2.1 to ^10.3.0
+- Updated @wdio/* packages from ^9.27.0 to ^9.27.1
+- Updated webdriverio from ^9.27.0 to ^9.27.1
 - Upgraded TypeScript from 5.x to 6.x across project (MCP server ^6.0.2, root devDependencies)
 - Updated tsconfig.json files for TypeScript 6 compatibility: moduleResolution Node→Bundler (root), Node16→NodeNext (MCP server)
+- Updated @types/node from ^25.5.0 to ^25.6.0
+
+## [4.202604.0] - 2026-04-23
+
+**Changed**
+
+- Release version 4.202604.0
 
 ## [4.202604.0] - 2026-04-23
 
@@ -710,7 +780,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 **Changed**
 
 - querySimple now allows output to a file and supports table, json, and Excel output formats Issue [#30](https://github.com/SAP-samples/hana-developer-cli-tool-example/issues/30)
-- README.md was reorganized to list all commands alphabetical Issue [#31](https://github.com/SAP-samples/hana-developer-cli-tool-example/issues/31)
+- README.md was reorganized to list all commands alphabetical Issue [#31](https: //github.com/SAP-samples/hana-developer-cli-tool-example/issues/31)
 
 ## [2.202103.2] - 2021-03-25
 

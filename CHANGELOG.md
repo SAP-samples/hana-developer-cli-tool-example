@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [4.202612.0] - 2026-12-09
+
+**Added**
+
+- OpenCode V2 support: root AGENTS.md, opencode.jsonc, .opencode/agents/* subagents, and --format opencode in hana-cli-agent-instructions (#254)
+- Developer instruction guides for the Vue 3 web UI (app/vue/) and bundled VS Code extension (vscode-extension/) (#254)
+
+**Changed**
+
+- Comprehensive dependency update across root CLI, MCP server, Vue 3 web UI, VS Code extension, documentation site, and GitHub Actions workflows (#255): @sap/cds 10.2.2, @cap-js/hana 3.2.0, @cap-js/postgres 3.1.3, @cap-js/sqlite 3.1.3, @cap-js/telemetry 2.2.0, sap-hdb-promisfied 2.202612.1, hdb 2.30.1, @modelcontextprotocol/sdk 1.32.2, @ui5/webcomponents 2.29.0, vue 3.5.47, vite 8.4.2, mocha 12.0.3, c8 12.0.0, esmock 3.0.0, eslint 10.16.0
+
+**Fixed**
+
+- validate:i18n:quiet now suppresses the warning list in --quiet mode (#254)
+- VS Code extension bundling: mark optional @aws-sdk/client-s3 peer of unzipper as external in esbuild.config.mjs (#255)
+
 ## [4.202609.0] - 2026-09-05
 
 **Fixed**

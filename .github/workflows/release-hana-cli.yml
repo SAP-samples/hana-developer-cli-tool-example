@@ -270,5 +270,17 @@ jobs:
       - name: Authenticate to MCP Registry
         run: ./mcp-publisher login github-oidc
 
+      - name: Wait for npm registry propagation
+        run: |
+          VERSION="${{ steps.ver.outputs.version }}"
+          for i in $(seq 1 24); do
+            if npm view "hana-cli@${VERSION}" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+              echo "hana-cli@${VERSION} is live on npm registry."
+              break
+            fi
+            echo "Waiting for hana-cli@${VERSION} to appear on npm (attempt $i/24)..."
+            sleep 5
+          done
+
       - name: Publish server to MCP Registry
         run: ./mcp-publisher publish
