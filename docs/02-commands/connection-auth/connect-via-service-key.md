@@ -31,8 +31,8 @@ graph TD
     Platform -->|Cloud Foundry| CF[Use CF CLI<br/>--cf true]
     Platform -->|XS Advanced| XS[Use XS CLI<br/>--cf false]
     
-    CF --> CreateKey[Create Service Key<br/>cf create-service-key]
-    XS --> CreateKey[Create Service Key<br/>xs create-service-key]
+    CF --> CreateKey[Create Service Key<br/>cf or xs create-service-key]
+    XS --> CreateKey
     
     CreateKey --> Retrieve[Retrieve Service Key<br/>Credentials]
     

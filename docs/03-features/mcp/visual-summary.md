@@ -141,10 +141,10 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-     subgraph Current[Current Users (No Context)]
+     subgraph Current["Current Users (No Context)"]
           C1["MCP Tool Call: hana_tables<br/>{schema: 'X_SCHEMA'}"] --> C2["Behavior:<br/>No context extracted<br/>Uses install path (cwd)<br/>Finds ~/.hana-cli/default.json<br/>Works as before ✓"]
      end
-     subgraph New[New Users (With Context)]
+     subgraph New["New Users (With Context)"]
           N1["MCP Tool Call: hana_tables<br/>{schema: 'X_SCHEMA', __projectContext: {...}}"] --> N2["Behavior:<br/>Context extracted<br/>Uses project path (cwd)<br/>Finds /project/.env<br/>Works correctly ✓"]
      end
 ```
