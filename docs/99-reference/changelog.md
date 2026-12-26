@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [4.202612.2] - 2026-12-26
+
+**Added**
+
+- Graphical Calculation View Editor (VS Code extension v0.2.0 and Web UI): complete support for all 12 SAP HANA Cloud node types (Projection, Aggregation, Join, Non-Equi Join, Union, Minus, Intersect, Rank, Window Function, Table Function, Hierarchy Function, Anonymization), Cube with Star Join, Currency and Unit Conversion, Data Masking, Hierarchies, Input Parameters and Variable Mappings, Restricted Measures, offline workspace artifact column discovery (.hdbtable, .hdbview, .hdbfunction, .hdbcalculationview), real-time HDI model validation, Graphical/Split/XML view modes, live HANA Data Preview, and HANA: New Calculation View... wizard (#264)
+
+**Fixed**
+
+- VS Code Calculation View custom editor: fixed startup handshake so opened .hdbcalculationview files load properly instead of demo XML, wired native VS Code Undo/Redo, Save, Save As, Revert, Hot Exit backup, and theme sync, and fixed fast-xml-parser boolean attribute and keyMapping/measureMapping columnObjectName serialization for HDI deployment (#264)
+
 ## [4.202612.1] - 2026-12-26
 
 **Changed**

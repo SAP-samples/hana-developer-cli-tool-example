@@ -140,4 +140,4 @@ node scripts/generate-agent-instructions.js --force
 
 ## Version
 
-Generated from **hana-cli v4.202612.1** on 2026-12-26.
+Generated from **hana-cli v4.202612.2** on 2026-12-26.
