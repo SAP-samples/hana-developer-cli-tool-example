@@ -1,5 +1,15 @@
 [
     {
+        "date": "2026-12-26",
+        "version": "4.202612.1",
+        "Changed": [
+            "Migrate npm publishing workflows to OIDC Trusted Publishing with automatic SLSA provenance"
+        ],
+        "Fixed": [
+            "Fix Mermaid diagram syntax in MCP visual summary and serviceKey documentation"
+        ]
+    },
+    {
         "date": "2026-12-09",
         "version": "4.202612.0",
         "Added": [

@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [4.202612.1] - 2026-12-26
+
+**Changed**
+
+- Migrate npm publishing workflows to OIDC Trusted Publishing with automatic SLSA provenance
+
+**Fixed**
+
+- Fix Mermaid diagram syntax in MCP visual summary and serviceKey documentation
+
 ## [4.202612.0] - 2026-12-09
 
 **Added**
