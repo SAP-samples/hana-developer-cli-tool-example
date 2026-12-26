@@ -504,7 +504,7 @@ jobs:
         retention-days: 30
 ```
 
-### Workflow for npm Package Publishing
+### Workflow for npm Package Publishing (OIDC Trusted Publishing)
 
 ```yaml
 name: Publish to npm
@@ -514,21 +514,29 @@ on:
     tags:
       - 'v*.*.*'
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     name: Publish Package
     runs-on: ubuntu-latest
+    environment:
+      name: npm-publish
+    permissions:
+      contents: write
+      id-token: write  # Required for npm OIDC Trusted Publishing & provenance
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Setup Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: '20'
+        node-version: '24'  # Ships npm >= 11.5.1 required for OIDC trusted publishing
         registry-url: 'https://registry.npmjs.org'
-        cache: 'npm'
+        package-manager-cache: false  # Never use caching in release builds
         
     - name: Install dependencies
       run: npm ci
@@ -540,9 +548,7 @@ jobs:
       run: npm run types
       
     - name: Publish to npm
-      run: npm publish
-      env:
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      run: npm publish  # Uses OIDC Trusted Publishing (provenance generated automatically)
 ```
 
 ### Workflow for Linting and Type Checking

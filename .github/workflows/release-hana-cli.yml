@@ -19,9 +19,7 @@ on:
         default: '[]'
 
 permissions:
-  contents: write
-  id-token: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: release-hana-cli
@@ -65,6 +63,9 @@ jobs:
     needs: test
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -134,6 +135,8 @@ jobs:
     # ordinary pushes to main are a no-op.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -176,6 +179,9 @@ jobs:
     needs: [test, resolve-version]
     if: needs.test.result == 'success' && needs.resolve-version.result == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write  # Required for npm OIDC Trusted Publishing & automatic provenance
     environment:
       name: npm-publish
       url: https://www.npmjs.com/package/hana-cli/v/${{ steps.ver.outputs.version }}
@@ -194,9 +200,9 @@ jobs:
       - name: Setup Node.js with npm registry
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'  # Ships npm >= 11.5.1 required for OIDC trusted publishing
           registry-url: 'https://registry.npmjs.org'
-          cache: 'npm'
+          package-manager-cache: false  # Avoid caching in release builds
 
       - name: Install dependencies
         run: npm ci
@@ -221,10 +227,10 @@ jobs:
             exit 1
           fi
 
-      - name: Publish hana-cli to npm
+      - name: Publish hana-cli to npm (OIDC Trusted Publishing)
+        # Authenticates via GitHub OIDC (no NPM_TOKEN secret needed) and
+        # automatically generates SLSA provenance attestations.
         run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Extract release notes
         id: notes

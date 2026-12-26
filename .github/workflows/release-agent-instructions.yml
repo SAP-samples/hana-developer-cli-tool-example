@@ -14,8 +14,7 @@ on:
         type: string
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: release-agent-instructions
@@ -52,6 +51,9 @@ jobs:
     needs: test
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -117,6 +119,8 @@ jobs:
     # to main (and hana-cli release merges) are a no-op here.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -159,6 +163,9 @@ jobs:
     needs: [test, resolve-version]
     if: needs.test.result == 'success' && needs.resolve-version.result == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write  # Required for npm OIDC Trusted Publishing & automatic provenance
     environment:
       name: npm-publish
       url: https://www.npmjs.com/package/hana-cli-agent-instructions/v/${{ steps.ver.outputs.version }}
@@ -177,14 +184,15 @@ jobs:
       - name: Setup Node.js with npm registry
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'  # Ships npm >= 11.5.1 required for OIDC trusted publishing
           registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false  # Avoid caching in release builds
 
-      - name: Publish agent-instructions to npm
+      - name: Publish agent-instructions to npm (OIDC Trusted Publishing)
+        # Authenticates via GitHub OIDC (no NPM_TOKEN secret needed) and
+        # automatically generates SLSA provenance attestations.
         working-directory: agent-instructions
         run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
