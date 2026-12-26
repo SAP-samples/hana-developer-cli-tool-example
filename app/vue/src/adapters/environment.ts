@@ -4,9 +4,10 @@ export interface EnvironmentAdapter {
   notifyDirtyState(dirty: boolean): void
   requestSave(): void
   getTheme(): 'light' | 'dark'
-  onMessage(handler: (msg: any) => void): void
+  onMessage(handler: (msg: any) => void): (() => void) | void
   postMessage(msg: any): void
   isVSCode(): boolean
+  getWorkspaceRoot?(): string
 }
 
 let currentAdapter: EnvironmentAdapter | null = null

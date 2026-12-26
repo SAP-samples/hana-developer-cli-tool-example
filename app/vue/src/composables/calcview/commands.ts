@@ -1,10 +1,62 @@
-import type { Ref } from 'vue'
+import { toRaw, type Ref } from 'vue'
 import type { CalcViewModel, CalcViewNode, Column, JoinCondition, CalculatedColumn, Variable, Hierarchy, RestrictedMeasure } from '../../services/calcview/types'
 import type { Command } from './useCalcViewUndoRedo'
+
+function cloneModel(m: CalcViewModel): CalcViewModel {
+  return JSON.parse(JSON.stringify(toRaw(m)))
+}
+
+function syncRootOutputNode(m: CalcViewModel) {
+  if (m.calculationViews.length > 0) {
+    const roots = m.calculationViews.filter(
+      n => !m.calculationViews.some(other => other.inputs.some(i => i.node === n.id))
+    )
+    if (roots.length === 1) {
+      m.outputNodeId = roots[0].id
+    } else if (!m.outputNodeId || !m.calculationViews.some(n => n.id === m.outputNodeId)) {
+      m.outputNodeId = (roots[roots.length - 1] || m.calculationViews[m.calculationViews.length - 1]).id
+    }
+  } else if (m.dataSources.length === 1) {
+    m.outputNodeId = m.dataSources[0].id
+  }
+}
+
+/**
+ * Snapshot-based reversible command for complex structural or multi-property mutations.
+ */
+export class MutateModelCommand implements Command {
+  type = 'mutateModel'
+  private beforeSnapshot: CalcViewModel | null = null
+  private afterSnapshot: CalcViewModel | null = null
+
+  constructor(
+    private model: Ref<CalcViewModel>,
+    public description: string,
+    private mutator: (draft: CalcViewModel) => void
+  ) {}
+
+  execute() {
+    if (this.afterSnapshot) {
+      this.model.value = cloneModel(this.afterSnapshot)
+      return
+    }
+    this.beforeSnapshot = cloneModel(this.model.value)
+    this.mutator(this.model.value)
+    syncRootOutputNode(this.model.value)
+    this.afterSnapshot = cloneModel(this.model.value)
+  }
+
+  undo() {
+    if (this.beforeSnapshot) {
+      this.model.value = cloneModel(this.beforeSnapshot)
+    }
+  }
+}
 
 export class AddNodeCommand implements Command {
   type = 'addNode'
   description: string
+  private prevOutputNodeId: string | undefined
 
   constructor(
     private model: Ref<CalcViewModel>,
@@ -15,6 +67,7 @@ export class AddNodeCommand implements Command {
   }
 
   execute() {
+    this.prevOutputNodeId = this.model.value.outputNodeId
     this.model.value.calculationViews.push(this.node)
     this.model.value.layout.shapes.push({
       modelObjectName: this.node.id,
@@ -22,6 +75,9 @@ export class AddNodeCommand implements Command {
       expanded: true,
       upperLeftCorner: { ...this.position }
     })
+    if (!this.model.value.outputNodeId || this.model.value.calculationViews.length === 1) {
+      this.model.value.outputNodeId = this.node.id
+    }
   }
 
   undo() {
@@ -31,6 +87,7 @@ export class AddNodeCommand implements Command {
     this.model.value.layout.shapes = this.model.value.layout.shapes.filter(
       s => s.modelObjectName !== this.node.id
     )
+    this.model.value.outputNodeId = this.prevOutputNodeId
   }
 }
 
@@ -41,7 +98,8 @@ export class RemoveNodeCommand implements Command {
   private removedNodeIndex = -1
   private removedShape: CalcViewModel['layout']['shapes'][0] | null = null
   private removedShapeIndex = -1
-  private removedInputs: { nodeId: string; input: { name: string; node: string } }[] = []
+  private removedInputs: { nodeId: string; input: CalcViewNode['inputs'][0] }[] = []
+  private prevOutputNodeId: string | undefined
 
   constructor(
     private model: Ref<CalcViewModel>,
@@ -51,6 +109,7 @@ export class RemoveNodeCommand implements Command {
   }
 
   execute() {
+    this.prevOutputNodeId = this.model.value.outputNodeId
     const idx = this.model.value.calculationViews.findIndex(n => n.id === this.nodeId)
     if (idx === -1) return
     this.removedNodeIndex = idx
@@ -72,6 +131,7 @@ export class RemoveNodeCommand implements Command {
         node.inputs.splice(inputIdx, 1)
       }
     }
+    syncRootOutputNode(this.model.value)
   }
 
   undo() {
@@ -85,12 +145,14 @@ export class RemoveNodeCommand implements Command {
       const node = this.model.value.calculationViews.find(n => n.id === nodeId)
       if (node) node.inputs.push(input)
     }
+    this.model.value.outputNodeId = this.prevOutputNodeId
   }
 }
 
 export class ConnectNodesCommand implements Command {
   type = 'connectNodes'
   description: string
+  private prevOutputNodeId: string | undefined
 
   constructor(
     private model: Ref<CalcViewModel>,
@@ -101,24 +163,35 @@ export class ConnectNodesCommand implements Command {
   }
 
   execute() {
+    this.prevOutputNodeId = this.model.value.outputNodeId
+    if (this.targetId === '__semantics__') {
+      this.model.value.outputNodeId = this.sourceId
+      return
+    }
     const target = this.model.value.calculationViews.find(n => n.id === this.targetId)
     if (target && !target.inputs.some(i => i.node === this.sourceId)) {
       target.inputs.push({ name: this.sourceId, node: this.sourceId })
     }
+    syncRootOutputNode(this.model.value)
   }
 
   undo() {
-    const target = this.model.value.calculationViews.find(n => n.id === this.targetId)
-    if (target) {
-      target.inputs = target.inputs.filter(i => i.node !== this.sourceId)
+    if (this.targetId !== '__semantics__') {
+      const target = this.model.value.calculationViews.find(n => n.id === this.targetId)
+      if (target) {
+        target.inputs = target.inputs.filter(i => i.node !== this.sourceId)
+      }
     }
+    this.model.value.outputNodeId = this.prevOutputNodeId
   }
 }
 
 export class DisconnectNodesCommand implements Command {
   type = 'disconnectNodes'
   description: string
-  private removedInput: { name: string; node: string } | null = null
+  private removedInput: CalcViewNode['inputs'][0] | null = null
+  private removedIndex = -1
+  private prevOutputNodeId: string | undefined
 
   constructor(
     private model: Ref<CalcViewModel>,
@@ -129,21 +202,27 @@ export class DisconnectNodesCommand implements Command {
   }
 
   execute() {
+    this.prevOutputNodeId = this.model.value.outputNodeId
     const target = this.model.value.calculationViews.find(n => n.id === this.targetId)
     if (target) {
       const idx = target.inputs.findIndex(i => i.node === this.sourceId)
       if (idx !== -1) {
+        this.removedIndex = idx
         this.removedInput = target.inputs[idx]
         target.inputs.splice(idx, 1)
       }
     }
+    syncRootOutputNode(this.model.value)
   }
 
   undo() {
     if (this.removedInput) {
       const target = this.model.value.calculationViews.find(n => n.id === this.targetId)
-      if (target) target.inputs.push(this.removedInput)
+      if (target) {
+        target.inputs.splice(this.removedIndex >= 0 ? this.removedIndex : target.inputs.length, 0, this.removedInput)
+      }
     }
+    this.model.value.outputNodeId = this.prevOutputNodeId
   }
 }
 
@@ -161,13 +240,29 @@ export class MapColumnCommand implements Command {
 
   execute() {
     const node = this.model.value.calculationViews.find(n => n.id === this.nodeId)
-    if (node) node.outputColumns.push({ ...this.column })
+    if (!node) return
+    if (!node.outputColumns.some(c => c.id === this.column.id)) {
+      node.outputColumns.push({ ...this.column })
+    }
+    if (this.column.sourceNode) {
+      const inp = node.inputs.find(i => i.node === this.column.sourceNode)
+      if (inp && inp.mappings) {
+        const src = this.column.sourceColumn || this.column.id
+        if (!inp.mappings.some(m => m.target === this.column.id)) {
+          inp.mappings.push({ type: 'attribute', target: this.column.id, source: src })
+        }
+      }
+    }
   }
 
   undo() {
     const node = this.model.value.calculationViews.find(n => n.id === this.nodeId)
-    if (node) {
-      node.outputColumns = node.outputColumns.filter(c => c.id !== this.column.id)
+    if (!node) return
+    node.outputColumns = node.outputColumns.filter(c => c.id !== this.column.id)
+    for (const inp of node.inputs) {
+      if (inp.mappings) {
+        inp.mappings = inp.mappings.filter(m => m.target !== this.column.id)
+      }
     }
   }
 }
@@ -176,6 +271,7 @@ export class UnmapColumnCommand implements Command {
   type = 'unmapColumn'
   description: string
   private removedColumn: Column | null = null
+  private removedIndex = -1
 
   constructor(
     private model: Ref<CalcViewModel>,
@@ -190,6 +286,7 @@ export class UnmapColumnCommand implements Command {
     if (node) {
       const idx = node.outputColumns.findIndex(c => c.id === this.columnId)
       if (idx !== -1) {
+        this.removedIndex = idx
         this.removedColumn = node.outputColumns[idx]
         node.outputColumns.splice(idx, 1)
       }
@@ -199,7 +296,9 @@ export class UnmapColumnCommand implements Command {
   undo() {
     if (this.removedColumn) {
       const node = this.model.value.calculationViews.find(n => n.id === this.nodeId)
-      if (node) node.outputColumns.push(this.removedColumn)
+      if (node) {
+        node.outputColumns.splice(this.removedIndex >= 0 ? this.removedIndex : node.outputColumns.length, 0, this.removedColumn)
+      }
     }
   }
 }
@@ -253,7 +352,12 @@ export class AddJoinConditionCommand implements Command {
 
   execute() {
     const node = this.model.value.calculationViews.find(n => n.id === this.nodeId)
-    node?.joinConfig?.conditions.push(this.condition)
+    if (node) {
+      if (!node.joinConfig) {
+        node.joinConfig = { joinType: 'inner', cardinality: '1..1', conditions: [] }
+      }
+      node.joinConfig.conditions.push({ ...this.condition })
+    }
   }
 
   undo() {
@@ -326,7 +430,7 @@ export class AddCalculatedColumnCommand implements Command {
 
   execute() {
     const node = this.model.value.calculationViews.find(n => n.id === this.nodeId)
-    if (node) node.calculatedColumns.push(this.column)
+    if (node) node.calculatedColumns.push({ ...this.column })
   }
 
   undo() {
@@ -371,7 +475,7 @@ export class RemoveCalculatedColumnCommand implements Command {
 
   undo() {
     const node = this.model.value.calculationViews.find(n => n.id === this.nodeId)
-    if (node) node.calculatedColumns.splice(this.removedIndex, 0, this.column)
+    if (node && this.removedIndex >= 0) node.calculatedColumns.splice(this.removedIndex, 0, this.column)
   }
 }
 
@@ -379,6 +483,7 @@ export class UpdateCalculatedColumnCommand implements Command {
   type = 'updateCalculatedColumn'
   description: string
   private previous: Partial<CalculatedColumn> = {}
+  private targetId: string
 
   constructor(
     private model: Ref<CalcViewModel>,
@@ -387,12 +492,16 @@ export class UpdateCalculatedColumnCommand implements Command {
     private updates: Partial<CalculatedColumn>
   ) {
     this.description = `Update calculated column ${columnId}`
+    this.targetId = updates.id || updates.name || columnId
     const node = model.value.calculationViews.find(n => n.id === nodeId)
     if (node) {
       const col = node.calculatedColumns.find(c => c.id === columnId)
       if (col) {
         for (const key of Object.keys(updates) as (keyof CalculatedColumn)[]) {
           (this.previous as any)[key] = col[key]
+        }
+        if (updates.name && !updates.id) {
+          this.previous.id = col.id
         }
       }
     }
@@ -402,14 +511,19 @@ export class UpdateCalculatedColumnCommand implements Command {
     const node = this.model.value.calculationViews.find(n => n.id === this.nodeId)
     if (node) {
       const col = node.calculatedColumns.find(c => c.id === this.columnId)
-      if (col) Object.assign(col, this.updates)
+      if (col) {
+        Object.assign(col, this.updates)
+        if (this.updates.name && !this.updates.id) {
+          col.id = this.updates.name
+        }
+      }
     }
   }
 
   undo() {
     const node = this.model.value.calculationViews.find(n => n.id === this.nodeId)
     if (node) {
-      const col = node.calculatedColumns.find(c => c.id === this.columnId)
+      const col = node.calculatedColumns.find(c => c.id === this.targetId || c.id === this.columnId)
       if (col) Object.assign(col, this.previous)
     }
   }
@@ -452,7 +566,7 @@ export class AddVariableCommand implements Command {
     this.description = `Add variable ${variable.id}`
   }
 
-  execute() { this.model.value.localVariables.push(this.variable) }
+  execute() { this.model.value.localVariables.push({ ...this.variable }) }
 
   undo() {
     const idx = this.model.value.localVariables.findIndex(v => v.id === this.variable.id)
@@ -485,7 +599,9 @@ export class RemoveVariableCommand implements Command {
   }
 
   undo() {
-    this.model.value.localVariables.splice(this.removedIndex, 0, this.variable)
+    if (this.removedIndex >= 0) {
+      this.model.value.localVariables.splice(this.removedIndex, 0, this.variable)
+    }
   }
 }
 
@@ -493,6 +609,7 @@ export class UpdateVariableCommand implements Command {
   type = 'updateVariable'
   description: string
   private previous: Partial<Variable> = {}
+  private targetId: string
 
   constructor(
     private model: Ref<CalcViewModel>,
@@ -500,21 +617,30 @@ export class UpdateVariableCommand implements Command {
     private updates: Partial<Variable>
   ) {
     this.description = `Update variable ${variableId}`
+    this.targetId = updates.id || updates.name || variableId
     const v = model.value.localVariables.find(x => x.id === variableId)
     if (v) {
       for (const key of Object.keys(updates) as (keyof Variable)[]) {
         (this.previous as any)[key] = v[key]
+      }
+      if (updates.name && !updates.id) {
+        this.previous.id = v.id
       }
     }
   }
 
   execute() {
     const v = this.model.value.localVariables.find(x => x.id === this.variableId)
-    if (v) Object.assign(v, this.updates)
+    if (v) {
+      Object.assign(v, this.updates)
+      if (this.updates.name && !this.updates.id) {
+        v.id = this.updates.name
+      }
+    }
   }
 
   undo() {
-    const v = this.model.value.localVariables.find(x => x.id === this.variableId)
+    const v = this.model.value.localVariables.find(x => x.id === this.targetId || x.id === this.variableId)
     if (v) Object.assign(v, this.previous)
   }
 }
@@ -671,7 +797,13 @@ export class RenameNodeCommand implements Command {
     if (shape) shape.modelObjectName = this.newId
     for (const n of this.model.value.calculationViews) {
       for (const input of n.inputs) {
-        if (input.node === this.oldId) input.node = this.newId
+        if (input.node === this.oldId) {
+          input.node = this.newId
+          if (input.name === this.oldId) input.name = this.newId
+        }
+      }
+      for (const col of n.outputColumns) {
+        if (col.sourceNode === this.oldId) col.sourceNode = this.newId
       }
     }
     if (this.model.value.outputNodeId === this.oldId) {
@@ -686,7 +818,13 @@ export class RenameNodeCommand implements Command {
     if (shape) shape.modelObjectName = this.oldId
     for (const n of this.model.value.calculationViews) {
       for (const input of n.inputs) {
-        if (input.node === this.newId) input.node = this.oldId
+        if (input.node === this.newId) {
+          input.node = this.oldId
+          if (input.name === this.newId) input.name = this.oldId
+        }
+      }
+      for (const col of n.outputColumns) {
+        if (col.sourceNode === this.newId) col.sourceNode = this.oldId
       }
     }
     if (this.model.value.outputNodeId === this.newId) {
@@ -699,6 +837,7 @@ export class MoveNodeCommand implements Command {
   type = 'moveNode'
   description: string
   private previousPosition: { x: number; y: number }
+  private createdShape = false
 
   constructor(
     private model: Ref<CalcViewModel>,
@@ -713,15 +852,27 @@ export class MoveNodeCommand implements Command {
 
   execute() {
     const shapeName = this.nodeId === '__semantics__' ? 'Output' : this.nodeId
-    const shape = this.model.value.layout.shapes.find(s => s.modelObjectName === shapeName)
+    let shape = this.model.value.layout.shapes.find(s => s.modelObjectName === shapeName)
     if (shape) {
       shape.upperLeftCorner.x = this.newPosition.x
       shape.upperLeftCorner.y = this.newPosition.y
+    } else {
+      this.createdShape = true
+      this.model.value.layout.shapes.push({
+        modelObjectName: shapeName,
+        modelObjectNameSpace: this.nodeId === '__semantics__' ? 'MeasureGroup' : 'CalculationView',
+        expanded: true,
+        upperLeftCorner: { ...this.newPosition }
+      })
     }
   }
 
   undo() {
     const shapeName = this.nodeId === '__semantics__' ? 'Output' : this.nodeId
+    if (this.createdShape) {
+      this.model.value.layout.shapes = this.model.value.layout.shapes.filter(s => s.modelObjectName !== shapeName)
+      return
+    }
     const shape = this.model.value.layout.shapes.find(s => s.modelObjectName === shapeName)
     if (shape) {
       shape.upperLeftCorner.x = this.previousPosition.x

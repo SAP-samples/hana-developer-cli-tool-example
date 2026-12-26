@@ -152,4 +152,43 @@ describe('CalcView Route - HTTP Integration Tests', function () {
         .expect(403)
     })
   })
+
+  describe('GET /hana/calcview/project/artifacts', function () {
+    it('should discover and parse .hdbtable, .hdbfunction, and .hdbcalculationview artifacts with columns and .hdinamespace', async function () {
+      const subDir = path.join(tempDir, 'models')
+      await fs.mkdir(subDir, { recursive: true })
+      await fs.writeFile(path.join(subDir, '.hdinamespace'), JSON.stringify({ name: 'my.sales' }))
+      await fs.writeFile(
+        path.join(subDir, 'ORDERS.hdbtable'),
+        `COLUMN TABLE "my.sales::ORDERS" (
+          ORDER_ID NVARCHAR(10) NOT NULL,
+          AMOUNT DECIMAL(15, 2),
+          PRIMARY KEY (ORDER_ID)
+        )`
+      )
+      await fs.writeFile(
+        path.join(subDir, 'fn_top_orders.hdbfunction'),
+        `FUNCTION "my.sales::fn_top_orders" (IN IV_LIMIT INTEGER, IN IV_REGION NVARCHAR(10))
+         RETURNS TABLE (ORDER_ID NVARCHAR(10), AMOUNT DECIMAL(15, 2))
+         LANGUAGE SQLSCRIPT AS BEGIN END;`
+      )
+
+      const response = await request(app)
+        .get('/hana/calcview/project/artifacts')
+        .query({ path: tempDir })
+        .expect(200)
+
+      const tableArt = response.body.find((a) => a.type === 'table' && a.objectName === 'my.sales::ORDERS')
+      expect(tableArt).to.exist
+      expect(tableArt.columns).to.have.lengthOf(2)
+      expect(tableArt.columns[0]).to.deep.include({ name: 'ORDER_ID', dataType: 'NVARCHAR', length: 10, isKey: true })
+      expect(tableArt.columns[1]).to.deep.include({ name: 'AMOUNT', dataType: 'DECIMAL', length: 15, scale: 2 })
+
+      const fnArt = response.body.find((a) => a.type === 'tableFunction' && a.objectName === 'my.sales::fn_top_orders')
+      expect(fnArt).to.exist
+      expect(fnArt.parameters).to.have.lengthOf(2)
+      expect(fnArt.parameters[0]).to.deep.include({ name: 'IV_LIMIT', dataType: 'INTEGER' })
+      expect(fnArt.columns).to.have.lengthOf(2)
+    })
+  })
 })

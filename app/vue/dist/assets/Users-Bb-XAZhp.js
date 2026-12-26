@@ -1,0 +1,1 @@
+import{Gr as e,ei as t,fi as n}from"./index-Bnq4WuDt.js";import{t as r}from"./DynamicTableView-E-KN4wCV.js";var i=t({__name:`Users`,setup(t){let i=[{key:`user`,label:`User`,default:`*`,wide:!0,suggestEndpoint:`users-ui`,suggestField:`USER_NAME`}];return(t,a)=>(n(),e(r,{title:`Database Users`,endpoint:`users-ui`,filters:i}))}});export{i as default};

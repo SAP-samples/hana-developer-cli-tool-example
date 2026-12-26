@@ -87,6 +87,14 @@
       {
         "command": "hana-cli.openCfLogin",
         "title": "HANA: CF Login"
+      },
+      {
+        "command": "hana-cli.createCalcView",
+        "title": "HANA: New Calculation View..."
+      },
+      {
+        "command": "hana-cli.openCalcViewXml",
+        "title": "HANA: Open Calculation View XML Source"
       }
     ],
     "customEditors": [
@@ -177,9 +185,19 @@
     "menus": {
       "explorer/context": [
         {
+          "command": "hana-cli.createCalcView",
+          "when": "explorerResourceIsFolder",
+          "group": "hana-cli@1"
+        },
+        {
+          "command": "hana-cli.openCalcViewXml",
+          "when": "resourceExtname == .hdbcalculationview",
+          "group": "hana-cli@2"
+        },
+        {
           "command": "hana-cli.openTools",
           "when": "resourceExtname == .hdbtable || resourceExtname == .hdbview",
-          "group": "hana-cli"
+          "group": "hana-cli@3"
         }
       ]
     }

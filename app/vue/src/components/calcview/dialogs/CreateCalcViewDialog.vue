@@ -6,6 +6,7 @@ import '@ui5/webcomponents/dist/Input.js'
 import '@ui5/webcomponents/dist/Select.js'
 import '@ui5/webcomponents/dist/Option.js'
 import '@ui5/webcomponents/dist/Label.js'
+import '@ui5/webcomponents/dist/CheckBox.js'
 
 const props = defineProps<{
   open: boolean
@@ -13,12 +14,20 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'confirm': [config: { name: string; dataCategory: string; description: string; initialNode: string; directory: string }]
+  'confirm': [config: {
+    name: string
+    dataCategory: string
+    starJoin: boolean
+    description: string
+    initialNode: string
+    directory: string
+  }]
   'cancel': []
 }>()
 
 const name = ref('')
 const dataCategory = ref('CUBE')
+const starJoin = ref(false)
 const description = ref('')
 const initialNode = ref('projection')
 const directory = ref(props.directory || '')
@@ -30,6 +39,7 @@ function onConfirm() {
   emit('confirm', {
     name: name.value.trim(),
     dataCategory: dataCategory.value,
+    starJoin: dataCategory.value === 'CUBE' && starJoin.value,
     description: description.value,
     initialNode: initialNode.value,
     directory: directory.value || ''
@@ -45,6 +55,7 @@ function onCancel() {
 function resetForm() {
   name.value = ''
   dataCategory.value = 'CUBE'
+  starJoin.value = false
   description.value = ''
   initialNode.value = 'projection'
 }
@@ -55,14 +66,22 @@ function resetForm() {
     <div class="dialog-content">
       <div class="form-row">
         <ui5-label for="cv-name" required>Name:</ui5-label>
-        <ui5-input id="cv-name" :value="name" @input="(e: any) => name = e.target.value" placeholder="MY_VIEW" />
+        <ui5-input id="cv-name" :value="name" @input="(e: any) => name = e.target.value" placeholder="CV_SALES_CUBE" />
       </div>
       <div class="form-row">
         <ui5-label for="cv-category">Data Category:</ui5-label>
         <ui5-select id="cv-category" @change="(e: any) => dataCategory = e.detail.selectedOption.value">
-          <ui5-option value="CUBE" selected>CUBE (measures + dimensions)</ui5-option>
-          <ui5-option value="DIMENSION">DIMENSION (attributes only)</ui5-option>
+          <ui5-option value="CUBE" selected>CUBE (Measures + Dimensions)</ui5-option>
+          <ui5-option value="DIMENSION">DIMENSION (Master Data Attributes &amp; Hierarchies)</ui5-option>
+          <ui5-option value="DEFAULT">SQL Access Only (DEFAULT)</ui5-option>
         </ui5-select>
+      </div>
+      <div v-if="dataCategory === 'CUBE'" class="form-row">
+        <ui5-checkbox
+          :checked="starJoin"
+          text="Use Star Join (link shared Dimension Calculation Views)"
+          @change="(e: any) => starJoin = e.target.checked"
+        />
       </div>
       <div class="form-row">
         <ui5-label for="cv-desc">Description:</ui5-label>
@@ -74,12 +93,14 @@ function resetForm() {
           <ui5-option value="projection" selected>Projection</ui5-option>
           <ui5-option value="aggregation">Aggregation</ui5-option>
           <ui5-option value="join">Join</ui5-option>
-          <ui5-option value="none">None (empty)</ui5-option>
+          <ui5-option value="union">Union</ui5-option>
+          <ui5-option value="rank">Rank</ui5-option>
+          <ui5-option value="none">None (Empty Semantics)</ui5-option>
         </ui5-select>
       </div>
       <div class="form-row">
         <ui5-label for="cv-dir">Save Location:</ui5-label>
-        <ui5-input id="cv-dir" :value="directory" @input="(e: any) => directory = e.target.value" placeholder="Project directory path" />
+        <ui5-input id="cv-dir" :value="directory" @input="(e: any) => directory = e.target.value" placeholder="Project directory path (e.g. db/src/models)" />
       </div>
     </div>
     <div slot="footer" class="dialog-footer">
@@ -90,7 +111,7 @@ function resetForm() {
 </template>
 
 <style scoped>
-.dialog-content { display: flex; flex-direction: column; gap: 12px; padding: 16px; min-width: 400px; }
+.dialog-content { display: flex; flex-direction: column; gap: 12px; padding: 16px; min-width: 420px; }
 .form-row { display: flex; flex-direction: column; gap: 4px; }
 .form-row ui5-input, .form-row ui5-select { width: 100%; }
 .dialog-footer { display: flex; gap: 8px; justify-content: flex-end; padding: 8px 16px; }

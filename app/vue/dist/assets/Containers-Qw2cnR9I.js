@@ -1,0 +1,1 @@
+import{Gr as e,ei as t,fi as n}from"./index-Bnq4WuDt.js";import{t as r}from"./DynamicTableView-E-KN4wCV.js";var i=t({__name:`Containers`,setup(t){return(t,i)=>(n(),e(r,{title:`HDI Containers`,endpoint:`containers-ui`,filters:[]}))}});export{i as default};

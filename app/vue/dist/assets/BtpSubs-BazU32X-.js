@@ -1,0 +1,1 @@
+import{Gr as e,ei as t,fi as n}from"./index-Bnq4WuDt.js";import{t as r}from"./DynamicTableView-E-KN4wCV.js";var i=t({__name:`BtpSubs`,setup(t){return(t,i)=>(n(),e(r,{title:`BTP Subscriptions`,endpoint:`btpSubs-ui`,filters:[],"show-limit":!1,"link-column":`SubscriptionUrl`}))}});export{i as default};

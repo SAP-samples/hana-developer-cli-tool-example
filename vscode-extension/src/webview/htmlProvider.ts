@@ -6,6 +6,7 @@ interface WebviewContentOptions {
   route?: string
   port?: number
   chromeless?: boolean
+  workspaceRoot?: string
 }
 
 /**
@@ -40,24 +41,25 @@ export function getWebviewContent(
 
   const csp = [
     `default-src 'none'`,
-    `style-src ${webview.cspSource} 'unsafe-inline'`,
-    `script-src ${webview.cspSource} 'unsafe-inline'`,
-    `font-src ${webview.cspSource}`,
+    `style-src ${webview.cspSource} 'unsafe-inline' https://cdn.jsdelivr.net`,
+    `script-src ${webview.cspSource} 'unsafe-inline' https://cdn.jsdelivr.net blob:`,
+    `worker-src ${webview.cspSource} blob:`,
+    `font-src ${webview.cspSource} https://cdn.jsdelivr.net data:`,
     `img-src ${webview.cspSource} data:`,
-    `connect-src http://localhost:*`,
+    `connect-src http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:* https://cdn.jsdelivr.net`,
   ].join('; ')
 
+  const isCalcViewRoute = (options.route || '').startsWith('/calc-view-editor')
   const chromelessCSS = options.chromeless ? `
     <style>
       ui5-shellbar { display: none !important; }
       ui5-side-navigation { display: none !important; }
-      .content-area { padding: 0.5rem !important; }
+      .content-area { padding: ${isCalcViewRoute ? '0' : '0.5rem'} !important; }
     </style>` : ''
 
   const route = options.route || '/'
-  // Serialize the route as a JS string literal so any characters in the value
-  // are safely escaped rather than interpolated raw into the inline script.
   const routeLiteral = JSON.stringify(route)
+  const workspaceRootLiteral = JSON.stringify(options.workspaceRoot || '')
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -79,6 +81,7 @@ export function getWebviewContent(
     window.__HANA_CLI_PORT__ = ${options.port || 0};
     window.__HANA_CLI_ROUTE__ = ${routeLiteral};
     window.__HANA_CLI_CHROMELESS__ = ${!!options.chromeless};
+    window.__HANA_CLI_WORKSPACE_ROOT__ = ${workspaceRootLiteral};
     if (window.location.hash !== '#' + window.__HANA_CLI_ROUTE__) {
       window.location.hash = '#' + window.__HANA_CLI_ROUTE__;
     }

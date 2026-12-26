@@ -16,13 +16,14 @@ export async function autoLayout(
   const nodes: { id: string; width: number; height: number }[] = []
   const edges: { id: string; sources: string[]; targets: string[] }[] = []
 
-  nodes.push({ id: '__semantics__', width: 200, height: 60 })
+  nodes.push({ id: '__semantics__', width: 220, height: 70 })
 
   for (const cvNode of m.calculationViews) {
-    nodes.push({ id: cvNode.id, width: 180, height: 50 })
+    const dsCount = cvNode.inputs.filter(i => m.dataSources.some(d => d.id === i.node)).length
+    nodes.push({ id: cvNode.id, width: 210, height: 64 + dsCount * 22 })
   }
 
-  const nodeIds = m.calculationViews.map(n => n.id)
+  const nodeIds = new Set(m.calculationViews.map(n => n.id))
   for (const cvNode of m.calculationViews) {
     const hasParent = m.calculationViews.some(
       other => other.inputs.some(i => i.node === cvNode.id)
@@ -31,7 +32,7 @@ export async function autoLayout(
       edges.push({ id: `e-${cvNode.id}-sem`, sources: [cvNode.id], targets: ['__semantics__'] })
     }
     for (const input of cvNode.inputs) {
-      if (nodeIds.includes(input.node)) {
+      if (nodeIds.has(input.node)) {
         edges.push({ id: `e-${input.node}-${cvNode.id}`, sources: [input.node], targets: [cvNode.id] })
       }
     }
@@ -44,7 +45,7 @@ export async function autoLayout(
       'elk.direction': 'UP',
       'elk.spacing.nodeNode': '80',
       'elk.layered.spacing.nodeNodeBetweenLayers': '100',
-      'elk.padding': '[top=50,left=50,bottom=50,right=50]'
+      'elk.padding': '[top=50,left=60,bottom=50,right=60]'
     },
     children: nodes,
     edges
