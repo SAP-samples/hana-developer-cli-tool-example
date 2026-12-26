@@ -3,7 +3,7 @@
 > SAP HANA Developer CLI Tool — simplifies database development operations
 
 ## Install: npm install -g hana-cli
-## Version: 4.202612.1
+## Version: 4.202612.2
 ## Docs: https://github.com/SAP-samples/hana-developer-cli-tool-example
 
 ## Commands
