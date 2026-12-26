@@ -1,0 +1,1 @@
+import{Gr as e,ei as t,fi as n}from"./index-Bnq4WuDt.js";import{t as r}from"./QueryEditor-C0Yj32Qy.js";var i=t({__name:`QuerySimple`,setup(t){return(t,i)=>(n(),e(r))}});export{i as default};

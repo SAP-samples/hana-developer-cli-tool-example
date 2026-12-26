@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCalcViewFileApi, type CalcViewFileInfo } from '../composables/calcview/useCalcViewFileApi'
+import { getAdapter } from '../adapters/environment'
 import '@ui5/webcomponents/dist/Title.js'
 import '@ui5/webcomponents/dist/Input.js'
 import '@ui5/webcomponents/dist/Button.js'
@@ -24,7 +25,10 @@ const searchQuery = ref('')
 const filteredFiles = computed(() => {
   const q = searchQuery.value.toLowerCase()
   if (!q) return files.value
-  return files.value.filter(f => f.name.toLowerCase().includes(q))
+  return files.value.filter(f =>
+    f.name.toLowerCase().includes(q) ||
+    (f.description || '').toLowerCase().includes(q)
+  )
 })
 
 const filteredRuntimeViews = computed(() => {
@@ -78,6 +82,15 @@ function openFile(filePath: string) {
   router.push({ name: 'calcViewEditor', query: { file: filePath } })
 }
 
+function openRuntimeView(view: any) {
+  const name = view.SCENARIO_NAME || view.VIEW_NAME
+  if (!name) return
+  router.push({
+    name: 'calcViewEditor',
+    query: { runtimeView: name, ...(view.SCHEMA_NAME ? { schema: view.SCHEMA_NAME } : {}) }
+  })
+}
+
 function createNew() {
   router.push({ name: 'calcViewEditor', query: { new: 'true', dir: projectPath.value } })
 }
@@ -96,6 +109,12 @@ function formatSize(bytes: number): string {
 }
 
 onMounted(() => {
+  if (!projectPath.value) {
+    try {
+      const ws = getAdapter().getWorkspaceRoot?.()
+      if (ws) projectPath.value = ws
+    } catch { /* ignore */ }
+  }
   if (projectPath.value) loadProjectFiles()
 })
 </script>
@@ -109,11 +128,11 @@ onMounted(() => {
           <ui5-segmented-button-item selected>Project Files</ui5-segmented-button-item>
           <ui5-segmented-button-item>HANA Runtime</ui5-segmented-button-item>
         </ui5-segmented-button>
-        <ui5-button design="Emphasized" @click="createNew" v-if="mode === 'project'">Create New</ui5-button>
+        <ui5-button v-if="mode === 'project'" design="Emphasized" @click="createNew">Create New</ui5-button>
       </div>
     </div>
 
-    <div class="controls" v-if="mode === 'project'">
+    <div v-if="mode === 'project'" class="controls">
       <ui5-input
         class="path-input"
         placeholder="Project directory path (e.g. D:\projects\myapp\db\src)"
@@ -128,7 +147,7 @@ onMounted(() => {
       />
     </div>
 
-    <div class="controls" v-if="mode === 'runtime'">
+    <div v-if="mode === 'runtime'" class="controls">
       <ui5-input
         class="search-input full-width"
         placeholder="Search runtime views..."
@@ -137,7 +156,7 @@ onMounted(() => {
       />
     </div>
 
-    <ui5-busy-indicator v-if="loading" active size="Medium" class="loader" />
+    <ui5-busy-indicator v-if="loading" active size="M" class="loader" />
 
     <div v-else-if="error" class="error-banner">{{ error }}</div>
 
@@ -151,6 +170,8 @@ onMounted(() => {
       <div v-else class="file-table">
         <div class="table-header">
           <span class="col-name">Name</span>
+          <span class="col-cat">Category</span>
+          <span class="col-nodes">Nodes</span>
           <span class="col-path">Path</span>
           <span class="col-modified">Modified</span>
           <span class="col-size">Size</span>
@@ -162,6 +183,10 @@ onMounted(() => {
           @click="openFile(file.filePath)"
         >
           <span class="col-name">{{ file.name }}</span>
+          <span class="col-cat">
+            <span v-if="file.dataCategory" class="cat-badge">{{ file.dataCategory }}</span>
+          </span>
+          <span class="col-nodes">{{ file.nodeCount ?? 0 }}</span>
           <span class="col-path">{{ file.filePath }}</span>
           <span class="col-modified">{{ formatDate(file.lastModified) }}</span>
           <span class="col-size">{{ formatSize(file.size) }}</span>
@@ -175,17 +200,19 @@ onMounted(() => {
       </div>
       <div v-else class="file-table">
         <div class="table-header">
-          <span class="col-name">Scenario Name</span>
+          <span class="col-name">Calculation View</span>
           <span class="col-path">Schema</span>
+          <span class="col-modified">Status</span>
         </div>
         <div
           v-for="view in filteredRuntimeViews"
-          :key="view.SCENARIO_NAME || view.VIEW_NAME"
+          :key="`${view.SCHEMA_NAME}.${view.SCENARIO_NAME || view.VIEW_NAME}`"
           class="table-row"
-          @click="openFile(view.SCENARIO_NAME || view.VIEW_NAME)"
+          @click="openRuntimeView(view)"
         >
           <span class="col-name">{{ view.SCENARIO_NAME || view.VIEW_NAME }}</span>
           <span class="col-path">{{ view.SCHEMA_NAME || '' }}</span>
+          <span class="col-modified">{{ view.IS_VALID === 'FALSE' ? 'Invalid' : 'Valid' }}</span>
         </div>
       </div>
     </template>
@@ -263,6 +290,7 @@ onMounted(() => {
 
 .table-row {
   display: flex;
+  align-items: center;
   padding: 10px 16px;
   border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5);
   font-size: 12px;
@@ -274,8 +302,19 @@ onMounted(() => {
   background: var(--sapList_Hover_Background, #e8f0fe);
 }
 
-.col-name { flex: 2; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
-.col-path { flex: 3; color: var(--sapContent_LabelColor, #666); overflow: hidden; text-overflow: ellipsis; }
-.col-modified { flex: 1.5; color: var(--sapContent_LabelColor, #666); }
+.col-name { flex: 1.8; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.col-cat { flex: 0.8; }
+.col-nodes { flex: 0.5; color: var(--sapContent_LabelColor, #666); }
+.col-path { flex: 2.8; color: var(--sapContent_LabelColor, #666); overflow: hidden; text-overflow: ellipsis; }
+.col-modified { flex: 1.3; color: var(--sapContent_LabelColor, #666); }
 .col-size { flex: 0.5; color: var(--sapContent_LabelColor, #666); text-align: right; }
+
+.cat-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--sapInformationBackground, #e5f0fa);
+  color: var(--sapInformativeTextColor, #0064d9);
+}
 </style>

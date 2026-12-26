@@ -25,19 +25,17 @@ graph TD
 
 | Feature | Description |
 |---------|-------------|
-| **Graph canvas** | Drag-to-reposition nodes with automatic layout (ELK.js) |
-| **Node types** | Projection, Join, Aggregation, Rank, Union, Semantics |
-| **Properties panel** | Context-sensitive editing for selected nodes |
-| **Column mapping** | Visual drag-and-drop column mapping between nodes |
-| **Join conditions** | Graphical join condition builder with operator selection |
-| **Calculated columns** | Expression editor with Monaco for CE functions |
-| **Input parameters** | Define and configure input parameters with type constraints |
-| **Filters** | Expression-based filter definitions per node |
-| **Hierarchies** | Level and parent-child hierarchy configuration |
-| **Restricted measures** | Measure definitions with filter builders |
-| **Multi-tab editing** | Open multiple calculation views simultaneously |
-| **Undo/Redo** | Per-tab undo/redo stacks with keyboard shortcuts |
-| **File management** | Create, open, save, and browse project files |
+| **Graph canvas** | Drag-and-drop palette, node context menu, expand/collapse, and automatic layout (ELK.js) |
+| **All 12 Node types** | Projection, Aggregation, Join, Non-Equi Join, Union, Minus, Intersect, Rank, Window Function, Table Function, Hierarchy Function, Anonymization, plus Cube with Star Join |
+| **Properties panel** | Context-sensitive editing for every node type and scenario-level View Properties |
+| **Column mapping** | Drag-and-drop & click-to-map, column aliasing/renaming, Keep Flag, Transparent Filter, per-column Aggregation, Union constant/NULL mapping matrix, and Propagate to Semantics |
+| **Join & Star Join** | Inner, Left/Right/Full Outer, Referential, Text Join, Left Semi, Left Anti, Dynamic Join, Non-Equi SQL expressions, and shared Dimension Star Joins |
+| **Calculated columns** | SQL & Column Engine expression editor with click-to-insert column/parameter chips |
+| **Input parameters & mappings** | Input parameters, variables, value domains, selection types, and parameter mappings to child views/functions |
+| **Semantics & conversions** | Sync from Root, Attribute ↔ Measure switching, Key attributes, Currency & Unit Conversion, Data Masking, Calculated Attributes/Measures, Counters, Hierarchies, and Restricted Measures |
+| **Validation & Data Preview** | Real-time HDI readiness validation drawer and live HANA `SELECT TOP 100` Data Preview with `PLACEHOLDER` support |
+| **Graphical / Split / XML** | Switch between Graphical canvas, side-by-side Split view, and raw `.hdbcalculationview` XML editing |
+| **VS Code Integration** | Native CustomEditor undo/redo, dirty state, Save/Save As/Revert/Hot Exit, theme sync, and `HANA: New Calculation View...` wizard |
 
 ## Getting Started
 
@@ -61,9 +59,13 @@ The editor backend exposes three endpoints for file operations:
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/hana/calcview/project/list` | GET | List `.hdbcalculationview` files in a directory |
+| `/hana/calcview/project/list` | GET | List `.hdbcalculationview` files in a directory with category & node count |
+| `/hana/calcview/project/artifacts` | GET | Discover workspace `.hdbtable`, `.hdbview`, `.hdbfunction`, `.hdbcalculationview`, and `.hdbsynonym` files with parsed columns & parameters |
 | `/hana/calcview/project/read` | GET | Read a file's XML content |
 | `/hana/calcview/project/write` | POST | Save XML content to a file |
+| `/hana/calcview/datasources/columns` | GET | Fetch column and parameter metadata from connected HANA database |
+| `/hana/calcview/runtime/list` | GET | List deployed runtime calculation views from HANA |
+| `/hana/calcview/runtime/read` | GET | Read or synthesize XML definition of a deployed runtime calculation view |
 
 ## Editor Interface
 

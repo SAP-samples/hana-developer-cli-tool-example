@@ -15,12 +15,15 @@ export class BrowserAdapter implements EnvironmentAdapter {
 
   getTheme(): 'light' | 'dark' {
     const saved = localStorage.getItem('hana-cli-theme')
-    if (saved === 'sap_horizon_dark') return 'dark'
+    if (saved === 'sap_horizon_dark' || saved === 'sap_horizon_hcb') return 'dark'
     if (saved && saved !== 'auto') return 'light'
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   }
 
-  onMessage(_handler: (msg: any) => void): void {}
+  onMessage(_handler: (msg: any) => void): () => void {
+    return () => {}
+  }
+
   postMessage(_msg: any): void {}
 
   isVSCode(): boolean {
