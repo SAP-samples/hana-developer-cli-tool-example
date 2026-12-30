@@ -28,11 +28,6 @@ export function sanitizeFileName(value, fallback = 'output') {
     return baseName
 }
 
-function isWithinRoot(resolved, root) {
-    const prefix = root.endsWith(path.sep) ? root : root + path.sep
-    return resolved === root || resolved.startsWith(prefix)
-}
-
 /**
  * Resolve a target directory or file path and verify it stays within an
  * allowed root directory (default: current working directory or OS temp dir).
@@ -47,17 +42,20 @@ export function resolveSafePath(targetPath, baseDir) {
 
     if (baseDir) {
         const root = path.resolve(baseDir)
+        const rootPrefix = root.endsWith(path.sep) ? root : root + path.sep
         const resolved = path.resolve(root, targetPath)
-        if (!isWithinRoot(resolved, root)) {
+        if (resolved !== root && !resolved.startsWith(rootPrefix)) {
             throw new Error(`Path escapes allowed directory: ${targetPath}`)
         }
         return resolved
     }
 
     const cwdRoot = path.resolve(process.cwd())
+    const cwdPrefix = cwdRoot.endsWith(path.sep) ? cwdRoot : cwdRoot + path.sep
     const tmpRoot = path.resolve(os.tmpdir())
+    const tmpPrefix = tmpRoot.endsWith(path.sep) ? tmpRoot : tmpRoot + path.sep
     const resolved = path.resolve(cwdRoot, targetPath)
-    if (!isWithinRoot(resolved, cwdRoot) && !isWithinRoot(resolved, tmpRoot)) {
+    if (resolved !== cwdRoot && !resolved.startsWith(cwdPrefix) && resolved !== tmpRoot && !resolved.startsWith(tmpPrefix)) {
         throw new Error(`Path escapes allowed directory: ${targetPath}`)
     }
     return resolved

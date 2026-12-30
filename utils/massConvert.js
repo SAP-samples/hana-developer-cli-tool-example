@@ -492,11 +492,12 @@ async function writeCDS(prompts, wss, cdsSource, logOutput) {
 async function writeSynonyms(prompts, wss) {
     // store synonyms if filename is provided
     if (prompts.synonyms) {
-        if (!prompts.synonyms.includes('hdbsynonym')) {
-            prompts.synonyms += '.hdbsynonym'
-        }
-        const safeSynonymsPath = resolveSafePath(prompts.synonyms)
-        await fsp.mkdir(path.dirname(safeSynonymsPath), { recursive: true })
+        const target = prompts.synonyms.includes('hdbsynonym')
+            ? prompts.synonyms
+            : `${prompts.synonyms}.hdbsynonym`
+        const safeSynonymsPath = resolveSafePath(target)
+        const safeSynonymsDir = resolveSafePath(path.dirname(safeSynonymsPath))
+        await fsp.mkdir(safeSynonymsDir, { recursive: true })
         await fsp.writeFile(
             safeSynonymsPath,
             JSON.stringify(dbInspect.results.synonyms, null, '\t')

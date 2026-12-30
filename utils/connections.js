@@ -43,9 +43,12 @@ export function getFileCheckParents(filename, maxDepth = 5) {
             const resolved = path.resolve(filename)
             const hanaCliDir = path.resolve(homedir(), '.hana-cli')
             const cwdDir = path.resolve(process.cwd())
-            const inHanaCli = resolved.startsWith(hanaCliDir + path.sep)
-            const inCwd = resolved === cwdDir || resolved.startsWith(cwdDir + path.sep)
-            if ((inHanaCli || inCwd) && fs.existsSync(resolved)) {
+            const cwdPrefix = cwdDir.endsWith(path.sep) ? cwdDir : cwdDir + path.sep
+            if (!resolved.startsWith(hanaCliDir + path.sep) && !resolved.startsWith(cwdPrefix)) {
+                fileCheckCache.set(cacheKey, null)
+                return undefined
+            }
+            if (fs.existsSync(resolved)) {
                 fileCheckCache.set(cacheKey, resolved)
                 return resolved
             }
