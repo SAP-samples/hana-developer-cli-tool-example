@@ -44,10 +44,13 @@ export function resolveSafePath(targetPath, baseDir) {
         const root = path.resolve(baseDir)
         const rootPrefix = root.endsWith(path.sep) ? root : root + path.sep
         const resolved = path.resolve(root, targetPath)
-        if (resolved !== root && !resolved.startsWith(rootPrefix)) {
-            throw new Error(`Path escapes allowed directory: ${targetPath}`)
+        if (resolved === root) {
+            return root
         }
-        return resolved
+        if (resolved.startsWith(rootPrefix)) {
+            return resolved
+        }
+        throw new Error(`Path escapes allowed directory: ${targetPath}`)
     }
 
     const cwdRoot = path.resolve(process.cwd())
@@ -55,8 +58,17 @@ export function resolveSafePath(targetPath, baseDir) {
     const tmpRoot = path.resolve(os.tmpdir())
     const tmpPrefix = tmpRoot.endsWith(path.sep) ? tmpRoot : tmpRoot + path.sep
     const resolved = path.resolve(cwdRoot, targetPath)
-    if (resolved !== cwdRoot && !resolved.startsWith(cwdPrefix) && resolved !== tmpRoot && !resolved.startsWith(tmpPrefix)) {
-        throw new Error(`Path escapes allowed directory: ${targetPath}`)
+    if (resolved === cwdRoot) {
+        return cwdRoot
     }
-    return resolved
+    if (resolved.startsWith(cwdPrefix)) {
+        return resolved
+    }
+    if (resolved === tmpRoot) {
+        return tmpRoot
+    }
+    if (resolved.startsWith(tmpPrefix)) {
+        return resolved
+    }
+    throw new Error(`Path escapes allowed directory: ${targetPath}`)
 }
