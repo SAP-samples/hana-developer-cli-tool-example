@@ -34,7 +34,7 @@
         "csv-parse": "^7.0.3",
         "debug": "^4.3.4",
         "didyoumean2": "^7.0.4",
-        "dotenv": "^17.4.2",
+        "dotenv": "^18.0.10",
         "exceljs": "^4.4.0",
         "express": "^5.3.0",
         "figures": "^6.1.0",
@@ -4374,6 +4374,19 @@
       "dev": true,
       "license": "MIT"
     },
+    "node_modules/@wdio/cli/node_modules/dotenv": {
+      "version": "17.4.2",
+      "resolved": "https://registry.npmjs.org/dotenv/-/dotenv-17.4.2.tgz",
+      "integrity": "sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==",
+      "dev": true,
+      "license": "BSD-2-Clause",
+      "engines": {
+        "node": ">=12"
+      },
+      "funding": {
+        "url": "https://dotenvx.com"
+      }
+    },
     "node_modules/@wdio/cli/node_modules/pathe": {
       "version": "2.0.3",
       "dev": true,
@@ -7601,8 +7614,13 @@
       }
     },
     "node_modules/dotenv": {
-      "version": "17.4.2",
+      "version": "18.0.10",
+      "resolved": "https://registry.npmjs.org/dotenv/-/dotenv-18.0.10.tgz",
+      "integrity": "sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==",
       "license": "BSD-2-Clause",
+      "bin": {
+        "dotenv": "dist/cli.cjs"
+      },
       "engines": {
         "node": ">=12"
       },
@@ -12506,19 +12524,6 @@
       },
       "engines": {
         "node": "^20.0.0  || ^22.0.0 || ^24.0.0 || ^26.0.0"
-      }
-    },
-    "node_modules/sap-hdb-promisfied/node_modules/dotenv": {
-      "version": "18.0.10",
-      "license": "BSD-2-Clause",
-      "bin": {
-        "dotenv": "dist/cli.cjs"
-      },
-      "engines": {
-        "node": ">=12"
-      },
-      "funding": {
-        "url": "https://dotenvx.com"
       }
     },
     "node_modules/sap-hdb-promisfied/node_modules/hdb": {
