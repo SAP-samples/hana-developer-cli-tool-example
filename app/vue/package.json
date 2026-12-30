@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@guolao/vue-monaco-editor": "^1.6.0",
-    "@tanstack/vue-virtual": "^3.14.4",
+    "@tanstack/vue-virtual": "^3.14.5",
     "@ui5/webcomponents": "^2.29.0",
     "@ui5/webcomponents-fiori": "^2.29.0",
     "@ui5/webcomponents-icons": "^2.29.0",
@@ -24,7 +24,7 @@
     "elkjs": "^0.12.2",
     "fast-xml-parser": "^5.12.2",
     "highlight.js": "^11.13.0",
-    "marked": "^18.4.4",
+    "marked": "^18.4.5",
     "splitpanes": "^4.0.4",
     "vue": "^3.5.48",
     "vue-echarts": "^8.4.0",

@@ -3,7 +3,7 @@
 import * as path from 'path'
 import * as fs from 'fs'
 import express from 'express'
-import rateLimit from 'express-rate-limit'
+import { rateLimit } from 'express-rate-limit'
 import * as base from '../utils/base.js'
 // @ts-ignore
 const __dirname = import.meta.dirname
