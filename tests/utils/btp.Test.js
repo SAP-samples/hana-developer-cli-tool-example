@@ -22,7 +22,7 @@ describe('btp.js - BTP CLI Functions', () => {
             
             const btp = await esmock('../../utils/btp.js', {
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         callback(null, { stdout: mockVersion })
                     }
                 }
@@ -36,7 +36,7 @@ describe('btp.js - BTP CLI Functions', () => {
         it('should return undefined if no version output', async () => {
             const btp = await esmock('../../utils/btp.js', {
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         callback(null, { stdout: null })
                     }
                 }
@@ -50,7 +50,7 @@ describe('btp.js - BTP CLI Functions', () => {
         it('should throw error on execution failure', async () => {
             const btp = await esmock('../../utils/btp.js', {
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         callback(new Error('Command not found'))
                     }
                 }
@@ -70,7 +70,7 @@ describe('btp.js - BTP CLI Functions', () => {
             const mockInfo = `\nSAP BTP command line interface (client v2.38.0)\n\n\nCLI server URL:          https://cli.btp.cloud.sap\nLogged in as:            user@example.com\nConfiguration:           /home/user/.config/.btp/config.json\n`
             const btp = await esmock('../../utils/btp.js', {
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         callback(null, { stdout: mockInfo })
                     }
                 }
@@ -88,7 +88,7 @@ describe('btp.js - BTP CLI Functions', () => {
             const mockInfo = 'Short output'
             const btp = await esmock('../../utils/btp.js', {
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         callback(null, { stdout: mockInfo })
                     }
                 }
@@ -102,7 +102,7 @@ describe('btp.js - BTP CLI Functions', () => {
         it('should return undefined if no stdout', async () => {
             const btp = await esmock('../../utils/btp.js', {
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         callback(null, { stdout: null })
                     }
                 }
@@ -116,7 +116,7 @@ describe('btp.js - BTP CLI Functions', () => {
         it('should throw error on execution failure', async () => {
             const btp = await esmock('../../utils/btp.js', {
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         callback(new Error('BTP CLI error'))
                     }
                 }
@@ -161,7 +161,7 @@ Configuration:           /home/user/.config/.btp/config.json
 `
             const btp = await esmock('../../utils/btp.js', {
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         callback(null, { stdout: mockInfo })
                     }
                 },
@@ -199,7 +199,7 @@ Configuration:           /home/user/.config/.btp/config.json
                     }
                 },
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         // Mock getInfo to return undefined path, forcing APPDATA fallback
                         callback(null, { stdout: 'minimal output' })
                     }
@@ -233,7 +233,7 @@ Configuration:           /home/user/.config/.btp/config.json
                     })
                 },
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         // Mock getInfo to return undefined path, forcing HOME fallback
                         callback(null, { stdout: 'minimal output' })
                     }
@@ -289,7 +289,7 @@ Configuration:           /home/user/.config/.btp/config.json
         it('should return target hierarchy from config', async () => {
             const btp = await esmock('../../utils/btp.js', {
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         callback(null, {
                             stdout: '\n\n\n\nCLI server URL:          https://cli.btp.cloud.sap\nLogged in as:            user@example.com\nConfiguration:           /home/user/.config/.btp/config.json\n'
                         })
@@ -316,7 +316,7 @@ Configuration:           /home/user/.config/.btp/config.json
         it('should throw error if config has no target hierarchy', async () => {
             const btp = await esmock('../../utils/btp.js', {
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         callback(null, {
                             stdout: '\n\n\n\nCLI server URL:          https://cli.btp.cloud.sap\nLogged in as:            user@example.com\nConfiguration:           /home/user/.config/.btp/config.json\n'
                         })
@@ -341,7 +341,7 @@ Configuration:           /home/user/.config/.btp/config.json
         it('should return global account from target', async () => {
             const btp = await esmock('../../utils/btp.js', {
                 child_process: {
-                    exec: (cmd, callback) => {
+                    execFile: (file, args, callback) => {
                         callback(null, {
                             stdout: '\n\n\n\nCLI server URL:          https://cli.btp.cloud.sap\nLogged in as:            user@example.com\nConfiguration:           /home/user/.config/.btp/config.json\n'
                         })
@@ -365,6 +365,28 @@ Configuration:           /home/user/.config/.btp/config.json
 
             expect(result).to.be.an('object')
             expect(result.ID).to.equal('my-global-account-guid')
+        })
+    })
+
+    describe('setBTPSubAccount()', () => {
+        it('should pass subaccount as execFile argument array without shell interpolation', async () => {
+            let capturedFile = ''
+            let capturedArgs = []
+            const btp = await esmock('../../utils/btp.js', {
+                child_process: {
+                    execFile: (file, args, callback) => {
+                        capturedFile = file
+                        capturedArgs = args
+                        callback(null, { stdout: 'OK' })
+                    }
+                }
+            })
+
+            const result = await btp.setBTPSubAccount('sub-123; echo pwned')
+
+            expect(result).to.equal('OK')
+            expect(capturedFile).to.equal('btp')
+            expect(capturedArgs).to.deep.equal(['target', '--subaccount', 'sub-123; echo pwned'])
         })
     })
 })

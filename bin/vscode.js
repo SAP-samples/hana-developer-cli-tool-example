@@ -43,13 +43,19 @@ export let inputPrompts = {}
  * @param {object} [options] - execFileSync options
  * @returns {string}
  */
+const ALLOWED_CLI_NAMES = new Set(['code', 'codium', 'code-insiders'])
+
 function runCmd(cmd, args, options = {}) {
+  if (!ALLOWED_CLI_NAMES.has(cmd)) {
+    throw new Error(`Unsupported VS Code CLI executable: ${cmd}`)
+  }
   const opts = { encoding: 'utf-8', stdio: 'pipe', timeout: 30000, ...options }
   if (IS_WINDOWS) {
-    // On Windows, invoke via cmd.exe /c to support .cmd wrappers
+    // On Windows, invoke via cmd.exe /d /c to support .cmd wrappers.
+    // All arguments are strictly allowlisted/reconstructed before reaching here.
     return /** @type {string} */ (execFileSync(
-      process.env.ComSpec || 'cmd.exe',
-      ['/c', cmd, ...args],
+      'cmd.exe',
+      ['/d', '/c', cmd, ...args],
       opts
     ))
   }
@@ -79,14 +85,30 @@ function detectCodeCli(preferInsiders) {
 }
 
 /**
+ * Find a packaged hana-cli .vsix filename in the vscode-extension directory.
+ * Reconstructs the filename from validated numeric semver components so no
+ * uncontrolled filesystem name or absolute path reaches cmd.exe on Windows.
+ * @returns {string|null}
+ */
+function findVsixFilename() {
+  if (!existsSync(VSIX_DIR)) return null
+  const files = readdirSync(VSIX_DIR)
+  for (const f of files) {
+    const match = /^hana-cli-(\d+)\.(\d+)\.(\d+)\.vsix$/.exec(f)
+    if (match) {
+      return `hana-cli-${Number(match[1])}.${Number(match[2])}.${Number(match[3])}.vsix`
+    }
+  }
+  return null
+}
+
+/**
  * Find a .vsix file in the vscode-extension directory.
  * @returns {string|null}
  */
 function findVsix() {
-  if (!existsSync(VSIX_DIR)) return null
-  const files = readdirSync(VSIX_DIR)
-  const vsix = files.find(f => f.endsWith('.vsix'))
-  return vsix ? join(VSIX_DIR, vsix) : null
+  const filename = findVsixFilename()
+  return filename ? join(VSIX_DIR, filename) : null
 }
 
 /**
@@ -169,12 +191,14 @@ export function handler(argv) {
  * @param {string} codeCli
  */
 function installExtension(codeCli) {
-  const vsixPath = findVsix()
-  if (vsixPath) {
+  const vsixFilename = findVsixFilename()
+  if (vsixFilename) {
+    const vsixPath = join(VSIX_DIR, vsixFilename)
     console.log(`Installing extension from: ${vsixPath}`)
     try {
       // --force upgrades an already-installed extension in place (no uninstall needed)
-      const output = runCmd(codeCli, ['--install-extension', vsixPath, '--force'])
+      // Run with cwd: VSIX_DIR so only the sanitized relative filename is passed on the command line
+      const output = runCmd(codeCli, ['--install-extension', vsixFilename, '--force'], { cwd: VSIX_DIR })
       console.log(output.trim())
       console.log('Extension installed successfully.')
     } catch (err) {

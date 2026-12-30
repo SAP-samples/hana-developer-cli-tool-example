@@ -3,6 +3,7 @@
 import * as base from './base.js'
 import { promises as fsp } from 'fs'
 import * as path from 'path'
+import { resolveSafePath, sanitizeFileName } from './pathSafety.js'
 
 /**
  * Build ProgressBar Options for Grants
@@ -157,7 +158,10 @@ async function executeGrant(db, objectList, grantee, privilege, withGrantOption,
  */
 async function writeLog(prompts, dir, logOutput) {
     base.outputTableFancy(logOutput)
-    let logFilename = path.join(dir, `${prompts.object.replace(/[*%]/g, '')}_grant_${prompts.grantee}_log.json`)
+    const safeDir = resolveSafePath(dir || '.')
+    const safeObject = sanitizeFileName(String(prompts.object || '').replace(/[*%]/g, ''), 'all')
+    const safeGrantee = sanitizeFileName(String(prompts.grantee || ''), 'grantee')
+    let logFilename = resolveSafePath(`${safeObject}_grant_${safeGrantee}_log.json`, safeDir)
     await fsp.writeFile(logFilename, JSON.stringify(logOutput, null, 2))
     let logMessage = `${base.bundle.getText("logWritten")}: ${logFilename}`
     console.log(logMessage)

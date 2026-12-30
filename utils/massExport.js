@@ -3,6 +3,7 @@
 import * as base from './base.js'
 import { promises as fsp } from 'fs'
 import * as path from 'path'
+import { resolveSafePath, sanitizeFileName } from './pathSafety.js'
 
 /**
  * Build ProgressBar Options for Exports
@@ -101,17 +102,19 @@ async function getTableData(db, schema, table, limit) {
 async function exportTableDefinition(db, tableObj, schema, format, folderPath, logOutput) {
     try {
         const structure = await getTableStructure(db, schema, tableObj.TABLE_NAME)
+        const safeFolder = resolveSafePath(folderPath)
+        const safeTableName = sanitizeFileName(tableObj.TABLE_NAME, 'table')
+        const safeFormat = format === 'csv' ? 'csv' : 'json'
+        let filename = resolveSafePath(`${safeTableName}_structure.${safeFormat}`, safeFolder)
         
-        let filename = path.join(folderPath, `${tableObj.TABLE_NAME}_structure.${format}`)
-        
-        if (format === 'json') {
+        if (safeFormat === 'json') {
             await fsp.writeFile(filename, JSON.stringify({
                 table: tableObj.TABLE_NAME,
                 schema: schema,
                 columns: structure,
                 createdAt: new Date().toISOString()
             }, null, 2))
-        } else if (format === 'csv') {
+        } else if (safeFormat === 'csv') {
             // Simple CSV export for table structure
             let csv = 'COLUMN_NAME,DATA_TYPE_NAME,IS_NULLABLE,DEFAULT_VALUE\n'
             for (let col of structure) {
@@ -162,9 +165,12 @@ async function exportTableData(db, tableObj, schema, format, folderPath, limit, 
             return
         }
         
-        let filename = path.join(folderPath, `${tableObj.TABLE_NAME}_data.${format}`)
+        const safeFolder = resolveSafePath(folderPath)
+        const safeTableName = sanitizeFileName(tableObj.TABLE_NAME, 'table')
+        const safeFormat = format === 'csv' ? 'csv' : 'json'
+        let filename = resolveSafePath(`${safeTableName}_data.${safeFormat}`, safeFolder)
         
-        if (format === 'json') {
+        if (safeFormat === 'json') {
             await fsp.writeFile(filename, JSON.stringify({
                 table: tableObj.TABLE_NAME,
                 schema: schema,
@@ -172,7 +178,7 @@ async function exportTableData(db, tableObj, schema, format, folderPath, limit, 
                 data: data,
                 exportedAt: new Date().toISOString()
             }, null, 2))
-        } else if (format === 'csv') {
+        } else if (safeFormat === 'csv') {
             // Simple CSV export for table data
             if (data.length > 0) {
                 let columns = Object.keys(data[0])
@@ -216,7 +222,9 @@ async function exportTableData(db, tableObj, schema, format, folderPath, limit, 
  */
 async function writeLog(prompts, dir, logOutput) {
     base.outputTableFancy(logOutput)
-    let logFilename = path.join(dir, prompts.object.replace(/[*%]/g, '') + '_export_log.json')
+    const safeDir = resolveSafePath(dir || '.')
+    const safePrefix = sanitizeFileName(String(prompts.object || '').replace(/[*%]/g, ''), 'all')
+    let logFilename = resolveSafePath(`${safePrefix}_export_log.json`, safeDir)
     await fsp.writeFile(logFilename, JSON.stringify(logOutput, null, 2))
     let logMessage = `${base.bundle.getText("logWritten")}: ${logFilename}`
     console.log(logMessage)
@@ -253,7 +261,7 @@ export async function exportObjects() {
         base.outputTableFancy(tableList)
         
         // Create export directory
-        let dir = prompts.folder || '.'
+        let dir = resolveSafePath(prompts.folder || '.')
         await fsp.mkdir(dir, { recursive: true })
         
         let logOutput = []
