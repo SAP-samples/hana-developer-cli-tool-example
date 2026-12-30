@@ -118,7 +118,7 @@
     "terminal-kit": "^3.1.4",
     "update-notifier": "^7.0.0",
     "uuid": "^14.0.3",
-    "ws": "^8.23.1",
+    "ws": "^8.23.4",
     "yargs": "^18.2.1"
   },
   "peerDependencies": {
@@ -204,14 +204,14 @@
   "overrides": {
     "axios": "^1.13.5",
     "qs": "^6.17.0",
-    "brace-expansion": "^5.0.9",
+    "brace-expansion": "^5.1.6",
     "basic-ftp": "^6.2.6",
     "fast-uri": "^3.1.9",
     "glob": "^15.0.2",
-    "minimatch": "^11.0.8",
+    "minimatch": "^11.0.25",
     "@puppeteer/browsers": "^3.0.0",
     "serialize-javascript": "^7.1.5",
-    "tar": "^8.0.2",
+    "tar": "^8.2.3",
     "unzipper": "^0.12.5",
     "exceljs": {
       "uuid": "^11.1.1"
