@@ -1,0 +1,92 @@
+name: Security Audit
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm-audit:
+    name: npm audit (all subprojects)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Audit all npm subprojects (including npm-shrinkwrap.json)
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # GitHub Dependabot Alerts does not parse transitive trees in npm-shrinkwrap.json.
+          # Auditing every lockfile via a temporary package-lock.json copy closes that blind spot.
+          PROJECTS=(
+            ".|npm-shrinkwrap.json|root CLI"
+            "mcp-server|npm-shrinkwrap.json|MCP server"
+            "app/vue|package-lock.json|Vue web UI"
+            "docs|package-lock.json|VitePress docs"
+            "vscode-extension|package-lock.json|VS Code extension"
+          )
+
+          {
+            echo "## npm Security Audit Summary"
+            echo ""
+            echo "| Subproject | Lockfile | Prod (Crit/High/Mod/Low) | All (Crit/High/Mod/Low) |"
+            echo "| --- | --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          PROD_HIGH_OR_CRIT=0
+
+          for entry in "${PROJECTS[@]}"; do
+            IFS='|' read -r dir lockfile label <<< "$entry"
+            tmp_dir="$(mktemp -d)"
+            cp "$dir/package.json" "$tmp_dir/package.json"
+            cp "$dir/$lockfile" "$tmp_dir/package-lock.json"
+
+            all_json="$(npm --prefix "$tmp_dir" audit --package-lock-only --json || true)"
+            prod_json="$(npm --prefix "$tmp_dir" audit --package-lock-only --omit=dev --json || true)"
+            rm -rf "$tmp_dir"
+
+            read -r all_c all_h all_m all_l all_t <<< "$(echo "$all_json" | jq -r '.metadata.vulnerabilities // {} | "\(.critical // 0) \(.high // 0) \(.moderate // 0) \(.low // 0) \(.total // 0)"')"
+            read -r prod_c prod_h prod_m prod_l prod_t <<< "$(echo "$prod_json" | jq -r '.metadata.vulnerabilities // {} | "\(.critical // 0) \(.high // 0) \(.moderate // 0) \(.low // 0) \(.total // 0)"')"
+
+            echo "[$label] prod: C=$prod_c H=$prod_h M=$prod_m L=$prod_l (total=$prod_t) | all: C=$all_c H=$all_h M=$all_m L=$all_l (total=$all_t)"
+            echo "| $label (\`$dir\`) | \`$lockfile\` | $prod_c / $prod_h / $prod_m / $prod_l | $all_c / $all_h / $all_m / $all_l |" >> "$GITHUB_STEP_SUMMARY"
+
+            if [ "$prod_c" -gt 0 ] || [ "$prod_h" -gt 0 ]; then
+              echo "::error::[$label] Found $prod_c critical and $prod_h high production vulnerabilities in $dir/$lockfile"
+              PROD_HIGH_OR_CRIT=$((PROD_HIGH_OR_CRIT + prod_c + prod_h))
+            elif [ "$all_t" -gt 0 ]; then
+              echo "::warning::[$label] Found $all_t vulnerabilities (prod: $prod_t, all: C=$all_c H=$all_h M=$all_m L=$all_l) in $dir/$lockfile"
+            fi
+          done
+
+          if [ "$PROD_HIGH_OR_CRIT" -gt 0 ]; then
+            echo "Failing build due to $PROD_HIGH_OR_CRIT critical/high production vulnerabilities."
+            exit 1
+          fi
+
+  dependency-review:
+    name: Dependency Review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Dependency Review
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high

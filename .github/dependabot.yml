@@ -17,7 +17,12 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      # Batch low-risk updates to reduce PR noise; majors still come individually.
+      # WebdriverIO packages share strict peer dependencies and must bump majors together.
+      webdriverio:
+        patterns:
+          - "webdriverio"
+          - "@wdio/*"
+      # Batch low-risk updates to reduce PR noise; other majors still come individually.
       minor-and-patch:
         update-types:
           - "minor"
@@ -29,6 +34,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    ignore:
+      # vue-tsc@3.x resolves ./lib/tsc which TypeScript 7 no longer exports.
+      - dependency-name: "typescript"
+        versions: [">= 7.0.0"]
     groups:
       minor-and-patch:
         update-types:
@@ -41,6 +50,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    ignore:
+      # vitepress-plugin-mermaid@2.x requires peer mermaid@"10 || 11".
+      - dependency-name: "mermaid"
+        versions: [">= 12.0.0"]
     groups:
       minor-and-patch:
         update-types:
@@ -65,6 +78,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    ignore:
+      # vsce package requires @types/vscode <= engines.vscode (^1.85.0).
+      - dependency-name: "@types/vscode"
+        versions: [">= 1.86.0"]
     groups:
       minor-and-patch:
         update-types:
