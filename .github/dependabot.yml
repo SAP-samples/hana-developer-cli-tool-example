@@ -22,6 +22,10 @@ updates:
         patterns:
           - "webdriverio"
           - "@wdio/*"
+        update-types:
+          - "major"
+          - "minor"
+          - "patch"
       # Batch low-risk updates to reduce PR noise; other majors still come individually.
       minor-and-patch:
         update-types:
