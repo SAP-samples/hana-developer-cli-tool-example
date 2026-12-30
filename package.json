@@ -100,7 +100,7 @@
     "figures": "^6.1.0",
     "glob": "^15.0.2",
     "hdb": "2.31.1",
-    "inquirer": "^15.0.0",
+    "inquirer": "^16.0.3",
     "js-convert-case": "^4.2.0",
     "js-yaml": "^5.5.1",
     "jszip": "^3.10.2",
