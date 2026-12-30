@@ -154,7 +154,7 @@
     "stringify-changelog": "^0.2.1",
     "supertest": "^7.3.2",
     "wdio-ui5-service": "^3.2.0",
-    "webdriverio": "^9.32.0"
+    "webdriverio": "^10.2.0"
   },
   "cds": {
     "preview": {
