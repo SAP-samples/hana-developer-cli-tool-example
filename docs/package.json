@@ -11,7 +11,7 @@
     "docs:preview": "vue-tsc --noEmit && vitepress build . && vitepress serve ./dist"
   },
   "devDependencies": {
-    "@agentmarkup/vite": "^0.9.0",
+    "@agentmarkup/vite": "^0.10.0",
     "mermaid": "^11.17.2",
     "vitepress": "^1.6.4",
     "vitepress-plugin-mermaid": "2.0.17",

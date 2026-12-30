@@ -10,15 +10,15 @@
       "hasInstallScript": true,
       "license": "SEE LICENSE IN LICENSE",
       "dependencies": {
-        "@cap-js-community/odata-v2-adapter": "^1.16.3",
+        "@cap-js-community/odata-v2-adapter": "^1.16.4",
         "@cap-js/graphql": "0.14.0",
         "@cap-js/hana": "^3.2.0",
         "@cap-js/postgres": "^3.1.3",
         "@cap-js/sqlite": "^3.1.3",
-        "@cap-js/telemetry": "^2.2.0",
+        "@cap-js/telemetry": "^2.2.1",
         "@inquirer/prompts": "^10.0.3",
         "@json2csv/node": "7.0.8",
-        "@modelcontextprotocol/sdk": "^1.32.2",
+        "@modelcontextprotocol/sdk": "^1.32.3",
         "@sap-cloud-sdk/resilience": "^4.10.0",
         "@sap/cds": "^10.2.3",
         "@sap/cds-common-content": "^3.2.0",
@@ -37,17 +37,17 @@
         "dotenv": "^18.0.10",
         "exceljs": "^4.4.0",
         "express": "^5.3.0",
-        "express-rate-limit": "^8.2.1",
+        "express-rate-limit": "^8.7.6",
         "figures": "^6.1.0",
-        "glob": "^15.0.2",
+        "glob": "^15.0.19",
         "hdb": "2.31.1",
         "inquirer": "^16.0.3",
         "js-convert-case": "^4.2.0",
-        "js-yaml": "^5.5.1",
+        "js-yaml": "^5.6.2",
         "jszip": "^3.10.2",
         "latest-version": "^9.0",
-        "marked": "^18.4.1",
-        "marked-terminal": "^8.0.1",
+        "marked": "^18.4.5",
+        "marked-terminal": "^8.0.4",
         "multer": "^2.5.0",
         "odata2openapi": "^1.3.2",
         "open": "^11.0.4",
@@ -70,7 +70,7 @@
       "devDependencies": {
         "@sap/eslint-plugin-cds": "^4.2.5",
         "@types/mocha": "^10.0.10",
-        "@types/node": "^26.6.11",
+        "@types/node": "^26.6.12",
         "@types/yargs": "^17.0.31",
         "@wdio/cli": "^10.2.0",
         "@wdio/globals": "^10.2.0",
@@ -82,7 +82,7 @@
         "chai-as-promised": "^8.0.2",
         "chromedriver": "^159.0.4",
         "cross-env": "^10.1.0",
-        "eslint": "^10.16.0",
+        "eslint": "^10.17.0",
         "esmock": "^3.0.0",
         "mocha": "^12.0.3",
         "mochawesome": "^8.1.1",
@@ -8483,11 +8483,13 @@
       }
     },
     "node_modules/glob": {
-      "version": "15.0.2",
+      "version": "15.0.19",
+      "resolved": "https://registry.npmjs.org/glob/-/glob-15.0.19.tgz",
+      "integrity": "sha512-klfcn3NaIa3/5dgz/1N6tNPZM9MmJEM0i/zTgX1LELogMMDRN8vbWdeuJ8Z6kg2wrQHZ93nTOwvkTqciLPfuPw==",
       "license": "BlueOak-1.0.0",
       "dependencies": {
-        "minimatch": "^11.0.10",
-        "path-scurry": "^4.1.0"
+        "minimatch": "^11.0.30",
+        "path-scurry": "^4.1.8"
       },
       "engines": {
         "node": "20 || >=22"
@@ -9679,9 +9681,9 @@
       "license": "MIT"
     },
     "node_modules/js-yaml": {
-      "version": "5.6.1",
-      "resolved": "https://registry.npmjs.org/js-yaml/-/js-yaml-5.6.1.tgz",
-      "integrity": "sha512-4JvNA7WykflevZVCbqF7eXF6rlAf6MJnjaHtglP4ZL5IILblKtqDvlrQPoGZ9UayRXn+C8SRMCMj7YV7YJlPrw==",
+      "version": "5.6.2",
+      "resolved": "https://registry.npmjs.org/js-yaml/-/js-yaml-5.6.2.tgz",
+      "integrity": "sha512-sdRI1lX9CcF2TGbGBgpzy7A4+IBwOKVtasPmXuU/L/vrW2IJABgSUpsZu0+N1OoSSsIgarWLaFCR7VvqQv2/5w==",
       "funding": [
         {
           "type": "github",
@@ -10149,9 +10151,9 @@
       "license": "Public Domain"
     },
     "node_modules/marked": {
-      "version": "18.4.4",
-      "resolved": "https://registry.npmjs.org/marked/-/marked-18.4.4.tgz",
-      "integrity": "sha512-ckL5Z3LCJOwBqkBvc8CyXeLTQEuudO3UPs7aqAt//ffRQX8vsX/T5aIHmyl4ppMXUwQbZCRzGCQVtlYRgPbGkA==",
+      "version": "18.4.5",
+      "resolved": "https://registry.npmjs.org/marked/-/marked-18.4.5.tgz",
+      "integrity": "sha512-iabnNqolmUQPpe52I8bWvcPRrqf7Ytl5pxF1Yq3X0A1/+qiCQG0Oj4Pj63WwLuryY0E/Uc6hr852m0VfmKfjlA==",
       "license": "MIT",
       "bin": {
         "marked": "bin/marked.js"
@@ -11247,7 +11249,9 @@
       }
     },
     "node_modules/path-scurry": {
-      "version": "4.1.1",
+      "version": "4.1.8",
+      "resolved": "https://registry.npmjs.org/path-scurry/-/path-scurry-4.1.8.tgz",
+      "integrity": "sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==",
       "license": "BlueOak-1.0.0",
       "engines": {
         "node": "20 || >=22"
