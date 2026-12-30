@@ -1,6 +1,6 @@
 {
   "name": "hana-cli",
-  "version": "4.202612.2",
+  "version": "4.202612.3",
   "description": "HANA Developer Command Line Interface",
   "main": "index.js",
   "bin": {
