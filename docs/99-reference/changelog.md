@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [4.202612.3] - 2026-12-30
+
+**Security**
+
+- Remediated all 29 CodeQL code scanning alerts across the repository (#289): migrated all BTP CLI calls in utils/btp.js from child_process.exec to execFile argument arrays (eliminating command injection), added path traversal and filename sanitization (utils/pathSafety.js) across massConvert/massExport/massDelete/massGrant/massUpdate and utils/connections.js, validated server host/URL before open() in utils/base.js, added express-rate-limit to documentation and static file routes, bounded identifier parsing in bin/import.js, and hardened Windows VS Code CLI invocation in bin/vscode.js.
+- Patched runtime and transitive dependency vulnerabilities across lockfiles (#270, #274, #285): ws 8.23.4 (4 remote DoS fixes), @cap-js/telemetry 2.2.1 (OpenTelemetry credential/secret redaction), minimatch 11.0.30 (GHSA-p9q2-3w37-w9wr / CVE-2026-162207), and highlight.js 11.13.0 (grammar ReDoS audit).
+
+**Added**
+
+- CI security automation (#285): added .github/workflows/security-audit.yml (audits all 5 npm subprojects including root and mcp-server npm-shrinkwrap.json lockfiles plus PR Dependency Review) and .github/workflows/codeql.yml (CodeQL JavaScript/TypeScript static analysis), and refined .github/dependabot.yml grouping and ignore rules.
+
+**Changed**
+
+- Major and general dependency updates across all 5 subprojects (#266, #267, #270-#272, #274, #278, #280, #281, #283, #287, #290-#293): dotenv 18.0.10, inquirer 16.0.3, @inquirer/prompts 10.0.3, hdb 2.31.1, @modelcontextprotocol/sdk 1.32.3, express-rate-limit 8.7.6, glob 15.0.19, js-yaml 5.6.2, marked 18.4.5, eslint 10.17.0, webdriverio and @wdio/* 10.2.0, chromedriver 159.0.4, vitest 5.1.2, Vue UI TypeScript 6.0.3, vite 8.4.6, vue 3.5.48, vue-router 5.7.7, @tanstack/vue-virtual 3.14.5, @vscode/test-electron 4.0.0, and @agentmarkup/vite 0.10.0.
+
 ## [4.202612.2] - 2026-12-26
 
 **Added**

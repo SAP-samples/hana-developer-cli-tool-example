@@ -1,12 +1,12 @@
 {
   "name": "hana-cli",
-  "version": "4.202612.2",
+  "version": "4.202612.3",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "hana-cli",
-      "version": "4.202612.2",
+      "version": "4.202612.3",
       "hasInstallScript": true,
       "license": "SEE LICENSE IN LICENSE",
       "dependencies": {

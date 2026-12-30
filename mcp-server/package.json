@@ -1,6 +1,6 @@
 {
   "name": "hana-cli-mcp-server",
-  "version": "1.202612.2",
+  "version": "1.202612.3",
   "description": "MCP Server for HANA CLI Tool",
   "type": "module",
   "main": "build/index.js",
