@@ -7,6 +7,7 @@ import cds from '@sap/cds'
 import * as dbInspect from '../utils/dbInspect.js'
 import * as fs from 'fs'
 import JSZip from 'jszip'
+import { resolveSafePath } from './pathSafety.js'
 
 /** @type {any} */
 const progressBarOptionsTemplate = {
@@ -442,13 +443,13 @@ async function cdsViews(prompts, viewResults, wss, db, schema, cdsSource, logOut
  */
 async function writeZip(prompts, wss, zip, logOutput) {
     base.blankLine()
-    let dir = prompts.folder
+    let dir = resolveSafePath(prompts.folder || '.')
     await fsp.mkdir(dir, { recursive: true })
     let data = await zip.generateAsync({
         type: 'nodebuffer',
         compression: "DEFLATE"
     })
-    let filename = prompts.filename || path.join(dir, 'export.zip')
+    let filename = prompts.filename ? resolveSafePath(prompts.filename) : resolveSafePath('export.zip', dir)
     await fsp.writeFile(filename, data)
     let finishMessage = `${base.bundle.getText("contentWritten")}: ${filename}`
     if (prompts.log) {
@@ -469,9 +470,9 @@ async function writeZip(prompts, wss, zip, logOutput) {
  */
 async function writeCDS(prompts, wss, cdsSource, logOutput) {
     base.blankLine()
-    let dir = prompts.folder
+    let dir = resolveSafePath(prompts.folder || '.')
     await fsp.mkdir(dir, { recursive: true })
-    let filename = prompts.filename || path.join(dir, 'export.cds')
+    let filename = prompts.filename ? resolveSafePath(prompts.filename) : resolveSafePath('export.cds', dir)
     await fsp.writeFile(filename, cdsSource)
     let finishMessage = `${base.bundle.getText("contentWritten")}: ${filename}`
     if (prompts.log) {
@@ -494,12 +495,13 @@ async function writeSynonyms(prompts, wss) {
         if (!prompts.synonyms.includes('hdbsynonym')) {
             prompts.synonyms += '.hdbsynonym'
         }
-        await fsp.mkdir(path.dirname(prompts.synonyms), { recursive: true })
+        const safeSynonymsPath = resolveSafePath(prompts.synonyms)
+        await fsp.mkdir(path.dirname(safeSynonymsPath), { recursive: true })
         await fsp.writeFile(
-            prompts.synonyms,
+            safeSynonymsPath,
             JSON.stringify(dbInspect.results.synonyms, null, '\t')
         )
-        let finishMessage2 = base.bundle.getText('massConvert.synonymsWritten', [prompts.synonyms])
+        let finishMessage2 = base.bundle.getText('massConvert.synonymsWritten', [safeSynonymsPath])
         console.log(finishMessage2)
         broadcast(wss, finishMessage2, 100)
         return
@@ -516,8 +518,10 @@ async function writeSynonyms(prompts, wss) {
  */
 async function writeLog(prompts, wss, dir, logOutput) {
     base.outputTableFancy(logOutput)
-    let logFilename = prompts.filename || path.join(dir, 'log')
-    logFilename = `${logFilename}.json`
+    let safeDir = resolveSafePath(dir || '.')
+    let logFilename = prompts.filename
+        ? resolveSafePath(`${prompts.filename}.json`)
+        : resolveSafePath('log.json', safeDir)
     await fsp.writeFile(logFilename, JSON.stringify(logOutput))
     let logMessage = `${base.bundle.getText("logWritten")}: ${logFilename}`
     console.log(logMessage)

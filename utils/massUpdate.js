@@ -3,6 +3,7 @@
 import * as base from './base.js'
 import { promises as fsp } from 'fs'
 import * as path from 'path'
+import { resolveSafePath, sanitizeFileName } from './pathSafety.js'
 
 /**
  * Build ProgressBar Options for Updates
@@ -135,7 +136,9 @@ async function executeUpdate(db, tableList, schema, setClause, whereClause, dry,
  */
 async function writeLog(prompts, dir, logOutput) {
     base.outputTableFancy(logOutput)
-    let logFilename = path.join(dir, prompts.object.replace(/[*%]/g, '') + '_update_log.json')
+    const safeDir = resolveSafePath(dir || '.')
+    const safePrefix = sanitizeFileName(String(prompts.object || '').replace(/[*%]/g, ''), 'all')
+    let logFilename = resolveSafePath(`${safePrefix}_update_log.json`, safeDir)
     await fsp.writeFile(logFilename, JSON.stringify(logOutput, null, 2))
     let logMessage = `${base.bundle.getText("logWritten")}: ${logFilename}`
     console.log(logMessage)

@@ -29,16 +29,45 @@ const cdsrcPrivateCache = new Map()
 export function getFileCheckParents(filename, maxDepth = 5) {
     base.debug(base.bundle.getText("debug.callWithParams", ["getFileCheckParents", filename]))
     try {
+        if (typeof filename !== 'string' || !filename || filename.includes('\0')) {
+            return undefined
+        }
+
         const cacheKey = `${process.cwd()}|${filename}|${maxDepth}`
         if (fileCheckCache.has(cacheKey)) {
             const cachedPath = fileCheckCache.get(cacheKey)
             return cachedPath || undefined
         }
+
+        if (path.isAbsolute(filename)) {
+            const resolved = path.resolve(filename)
+            const hanaCliDir = path.resolve(homedir(), '.hana-cli')
+            const cwdDir = path.resolve(process.cwd())
+            const inHanaCli = resolved.startsWith(hanaCliDir + path.sep)
+            const inCwd = resolved === cwdDir || resolved.startsWith(cwdDir + path.sep)
+            if ((inHanaCli || inCwd) && fs.existsSync(resolved)) {
+                fileCheckCache.set(cacheKey, resolved)
+                return resolved
+            }
+            fileCheckCache.set(cacheKey, null)
+            return undefined
+        }
+
+        // Reject relative traversal sequences outside the searched directory
+        const normalizedRel = path.normalize(filename)
+        if (normalizedRel.startsWith('..') || path.isAbsolute(normalizedRel)) {
+            fileCheckCache.set(cacheKey, null)
+            return undefined
+        }
+
         let currentPath = '.'
         
         for (let i = 0; i < maxDepth; i++) {
-            const fullPath = path.join(currentPath, filename)
-            if (fs.existsSync(fullPath)) {
+            const baseDir = path.resolve(currentPath)
+            const prefix = baseDir.endsWith(path.sep) ? baseDir : baseDir + path.sep
+            const resolved = path.resolve(baseDir, normalizedRel)
+            if (resolved.startsWith(prefix) && fs.existsSync(resolved)) {
+                const fullPath = path.join(currentPath, normalizedRel)
                 fileCheckCache.set(cacheKey, fullPath)
                 return fullPath
             }
@@ -223,11 +252,18 @@ export async function getCdsrcBindingOptions(prompts) {
     }
 
     try {
-        let object = cdsrcPrivateCache.get(cdsrcPrivate)
+        const resolvedCdsrc = path.resolve(cdsrcPrivate)
+        const expectedDir = path.dirname(resolvedCdsrc)
+        const safeCdsrcPath = path.resolve(expectedDir, '.cdsrc-private.json')
+        if (resolvedCdsrc !== safeCdsrcPath) {
+            return undefined
+        }
+
+        let object = cdsrcPrivateCache.get(safeCdsrcPath)
         if (!object) {
-            const data = fs.readFileSync(cdsrcPrivate, { encoding: 'utf8', flag: 'r' })
+            const data = fs.readFileSync(safeCdsrcPath, { encoding: 'utf8', flag: 'r' })
             object = JSON.parse(data)
-            cdsrcPrivateCache.set(cdsrcPrivate, object)
+            cdsrcPrivateCache.set(safeCdsrcPath, object)
         }
 
         const bindingEntry = extractCdsBindingOrCredentials(object)

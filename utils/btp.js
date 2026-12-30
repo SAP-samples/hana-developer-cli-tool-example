@@ -19,22 +19,20 @@ import * as child_process from 'child_process'
 import { tmpdir } from 'os'
 
 /**
- * Execute BTP CLI command with error handling
- * @param {string} command - BTP command to execute (without 'btp' prefix)
+ * Execute BTP CLI command safely using execFile (no shell interpolation)
+ * @param {string[]} args - BTP command arguments (without 'btp' prefix)
  * @param {Object} options - Command options
  * @param {boolean} [options.json=false] - Parse output as JSON
  * @returns {Promise<any>}
  * @private
  */
-async function executeBTPCommand(command, options = { json: false }) {
-    base.debug(bundle.getText("debug.btp.executeCommand", [command]))
+async function executeBTPCommand(args, options = { json: false }) {
+    const cliArgs = options.json ? ['--format', 'json', ...args] : [...args]
+    base.debug(bundle.getText("debug.btp.executeCommand", [cliArgs.join(' ')]))
     
     try {
-        const exec = promisify(child_process.exec)
-        const jsonFormat = options.json ? '--format json ' : ''
-        const script = `btp ${jsonFormat}${command}`
-        
-        const { stdout } = await exec(script)
+        const execFileAsync = promisify(child_process.execFile)
+        const { stdout } = await execFileAsync('btp', cliArgs)
         
         if (!stdout) {
             return undefined
@@ -91,7 +89,7 @@ function writeTempParameterFile(data) {
 export async function getVersion() {
     base.debug(bundle.getText("debug.call", ["getVersion"]))
     try {
-        const result = await executeBTPCommand('--version')
+        const result = await executeBTPCommand(['--version'])
         return result
     } catch (error) {
         base.debug(bundle.getText("debug.callError", ["getVersion", error.message]))
@@ -106,7 +104,7 @@ export async function getVersion() {
 export async function getInfo() {
     base.debug(bundle.getText("debug.call", ["getInfo"]))
     try {
-        const output = await executeBTPCommand('--info')
+        const output = await executeBTPCommand(['--info'])
         const infoOut = {}
         
         if (!output) {
@@ -231,8 +229,8 @@ export async function getBTPSubAccount() {
 export async function getBTPSubscriptions() {
     base.debug(bundle.getText("debug.call", ["getBTPSubscriptions"]))
     try {
-        const exec = promisify(child_process.exec)
-        const { stdout, stderr } = await exec('btp --format json list accounts/subscriptions')
+        const execFileAsync = promisify(child_process.execFile)
+        const { stdout, stderr } = await execFileAsync('btp', ['--format', 'json', 'list', 'accounts/subscriptions'])
         
         if (stderr) {
             throw new Error(`${bundle.getText("error")} ${stderr.toString()}`)
@@ -312,8 +310,8 @@ export async function getBASSubURL() {
 export async function getBTPHierarchy() {
     base.debug(bundle.getText("debug.call", ["getBTPHierarchy"]))
     try {
-        const exec = promisify(child_process.exec)
-        const { stdout, stderr } = await exec('btp --format json get accounts/global-account --show-hierarchy')
+        const execFileAsync = promisify(child_process.execFile)
+        const { stdout, stderr } = await execFileAsync('btp', ['--format', 'json', 'get', 'accounts/global-account', '--show-hierarchy'])
         
         if (stderr) {
             throw new Error(`${bundle.getText("error")} ${stderr.toString()}`)
@@ -341,8 +339,8 @@ export async function getBTPHierarchy() {
 export async function getBTPSubAccounts() {
     base.debug(bundle.getText("debug.call", ["getBTPSubAccounts"]))
     try {
-        const exec = promisify(child_process.exec)
-        const { stdout, stderr } = await exec('btp --format json list accounts/subaccount')
+        const execFileAsync = promisify(child_process.execFile)
+        const { stdout, stderr } = await execFileAsync('btp', ['--format', 'json', 'list', 'accounts/subaccount'])
         
         if (stderr) {
             throw new Error(`${bundle.getText("error")} ${stderr.toString()}`)
@@ -369,8 +367,8 @@ export async function getBTPSubAccounts() {
 export async function getBTPPlans() {
     base.debug(bundle.getText("debug.call", ["getBTPPlans"]))
     try {
-        const exec = promisify(child_process.exec)
-        const { stdout, stderr } = await exec('btp --format json list services/plan')
+        const execFileAsync = promisify(child_process.execFile)
+        const { stdout, stderr } = await execFileAsync('btp', ['--format', 'json', 'list', 'services/plan'])
         
         if (stderr) {
             throw new Error(`${bundle.getText("error")} ${stderr.toString()}`)
@@ -412,8 +410,8 @@ export async function getHANAPlan() {
 export async function getBTPServiceInstances() {
     base.debug(bundle.getText("debug.call", ["getBTPServiceInstances"]))
     try {
-        const exec = promisify(child_process.exec)
-        const { stdout, stderr } = await exec('btp --format json list services/instance')
+        const execFileAsync = promisify(child_process.execFile)
+        const { stdout, stderr } = await execFileAsync('btp', ['--format', 'json', 'list', 'services/instance'])
         
         if (stderr) {
             throw new Error(`${bundle.getText("error")} ${stderr.toString()}`)
@@ -446,8 +444,8 @@ export async function getBTPServiceInstanceDetails(id) {
     }
     
     try {
-        const exec = promisify(child_process.exec)
-        const { stdout, stderr } = await exec(`btp --format json get services/instance ${id}`)
+        const execFileAsync = promisify(child_process.execFile)
+        const { stdout, stderr } = await execFileAsync('btp', ['--format', 'json', 'get', 'services/instance', id])
         
         if (stderr) {
             throw new Error(`${bundle.getText("error")} ${stderr.toString()}`)
@@ -480,7 +478,7 @@ export async function setBTPSubAccount(subAccount) {
     }
     
     try {
-        return await executeBTPCommand(`target --subaccount ${subAccount}`)
+        return await executeBTPCommand(['target', '--subaccount', subAccount])
     } catch (error) {
         base.debug(bundle.getText("debug.callError", ["setBTPSubAccount", error.message]))
         throw error
@@ -499,8 +497,8 @@ export async function getBTPServiceInstanceParameters(id) {
     }
     
     try {
-        const exec = promisify(child_process.exec)
-        const { stdout, stderr } = await exec(`btp --format json get services/instance ${id} --show-parameters`)
+        const execFileAsync = promisify(child_process.execFile)
+        const { stdout, stderr } = await execFileAsync('btp', ['--format', 'json', 'get', 'services/instance', id, '--show-parameters'])
         
         if (stderr) {
             throw new Error(`${bundle.getText("error")} ${stderr.toString()}`)
@@ -623,7 +621,7 @@ export async function startHana(name) {
         const data = { "data": { "serviceStopped": false } }
         fileName = writeTempParameterFile(data)
         
-        const result = await executeBTPCommand(`update services/instance --name ${name} --parameters ${fileName}`)
+        const result = await executeBTPCommand(['update', 'services/instance', '--name', name, '--parameters', fileName])
         return result
     } catch (error) {
         base.debug(bundle.getText("debug.callError", ["startHana", error.message]))
@@ -656,7 +654,7 @@ export async function stopHana(name) {
         const data = { "data": { "serviceStopped": true } }
         fileName = writeTempParameterFile(data)
 
-        const result = await executeBTPCommand(`update services/instance --name ${name} --parameters ${fileName}`)
+        const result = await executeBTPCommand(['update', 'services/instance', '--name', name, '--parameters', fileName])
         return result
     } catch (error) {
         base.debug(bundle.getText("debug.callError", ["stopHana", error.message]))
@@ -678,7 +676,7 @@ export async function stopHana(name) {
  */
 export async function getBTPStatus() {
     try {
-        const infoOutput = await executeBTPCommand('--info')
+        const infoOutput = await executeBTPCommand(['--info'])
         if (infoOutput && infoOutput.includes('not logged in')) {
             return { loggedIn: false }
         }
@@ -757,7 +755,7 @@ export async function btpLogout() {
  * @returns {Promise<Array<{displayName: string, guid: string, region: string, state: string}>>}
  */
 export async function getBTPSubAccountsList() {
-    const result = await executeBTPCommand('list accounts/subaccount', { json: true })
+    const result = await executeBTPCommand(['list', 'accounts/subaccount'], { json: true })
     if (!result || !result.value) return []
     return result.value.map(sa => ({
         displayName: sa.displayName,

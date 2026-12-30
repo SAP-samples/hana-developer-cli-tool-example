@@ -619,6 +619,9 @@ function parseIdentifier(identifier, dbKind) {
  * @returns {Array<string>}
  */
 function splitQualifiedName(input) {
+  if (typeof input !== 'string' || input.length > 1024) {
+    return []
+  }
   const parts = []
   let current = ''
   let inQuotes = false

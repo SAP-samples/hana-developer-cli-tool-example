@@ -58,7 +58,7 @@ function extractCategory(filePath) {
   
   if (parts[0].match(/^\d+-/)) {
     // Numbered directories like 01-getting-started
-    return parts[0].replace(/^\d+-/, '').replace(/-/g, '-');
+    return parts[0].replace(/^\d+-/, '');
   }
   
   if (parts.length > 1) {

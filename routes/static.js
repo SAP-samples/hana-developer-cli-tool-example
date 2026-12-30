@@ -3,9 +3,17 @@
 import * as path from 'path'
 import * as fs from 'fs'
 import express from 'express'
+import rateLimit from 'express-rate-limit'
 import * as base from '../utils/base.js'
 // @ts-ignore
 const __dirname = import.meta.dirname
+
+const staticRateLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 300,
+    standardHeaders: true,
+    legacyHeaders: false
+})
 
 let commandDocsIndex = null
 
@@ -58,7 +66,7 @@ export function route (app) {
         }
     }))
 
-    app.get('/ui/{*splat}', (req, res, next) => {
+    app.get('/ui/{*splat}', staticRateLimiter, (req, res, next) => {
         // SPA fallback for client-side navigation routes only. A request that
         // reaches here with a file extension (e.g. a missing /ui/assets/*.js)
         // is a genuinely absent file — fall through to the 404 handler rather
@@ -73,11 +81,11 @@ export function route (app) {
 
     app.use('/i18n', express.static(path.join(__dirname, '../_i18n')))
 
-    app.get('/api/changelog', (req, res) => {
+    app.get('/api/changelog', staticRateLimiter, (req, res) => {
       res.sendFile(path.join(__dirname, '../changelog.json'))
     })
 
-    app.get('/api/docs/:command', (req, res) => {
+    app.get('/api/docs/:command', staticRateLimiter, (req, res) => {
       const index = getCommandDocsIndex()
       const filePath = index.get(req.params.command)
       if (!filePath) {
