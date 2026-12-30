@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@guolao/vue-monaco-editor": "^1.6.0",
-    "@tanstack/vue-virtual": "^3.13.58",
+    "@tanstack/vue-virtual": "^3.14.4",
     "@ui5/webcomponents": "^2.29.0",
     "@ui5/webcomponents-fiori": "^2.29.0",
     "@ui5/webcomponents-icons": "^2.29.0",
@@ -22,21 +22,21 @@
     "@vue-flow/minimap": "^1.5.4",
     "echarts": "^6.1.0",
     "elkjs": "^0.12.2",
-    "fast-xml-parser": "^5.12.1",
-    "highlight.js": "^11.12.0",
-    "marked": "^18.4.1",
+    "fast-xml-parser": "^5.12.2",
+    "highlight.js": "^11.13.0",
+    "marked": "^18.4.4",
     "splitpanes": "^4.0.4",
-    "vue": "^3.5.47",
-    "vue-echarts": "^8.3.2",
-    "vue-router": "^5.6.1",
+    "vue": "^3.5.48",
+    "vue-echarts": "^8.4.0",
+    "vue-router": "^5.7.7",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitejs/plugin-vue": "^6.1.2",
     "typescript": "^5.9.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.4.1"
+    "vue-tsc": "^3.4.5"
   },
   "overrides": {
     "dompurify": "^3.4.16",
